@@ -1,9 +1,14 @@
+import os
 import sqlite3
+from pathlib import Path
 
-def init_db(path="oracle.db"):
-    conn = sqlite3.connect(path)
-    c = conn.cursor()
-    c.executescript("""
+DEFAULT_DB = str(Path(__file__).resolve().parent / "oracle.db")
+
+
+def init_db(path=None):
+    # ORACLE_DB lets tests use a temporary database
+    conn = sqlite3.connect(path or os.getenv("ORACLE_DB") or DEFAULT_DB)
+    conn.executescript("""
     CREATE TABLE IF NOT EXISTS commits(
         sha TEXT PRIMARY KEY,
         author TEXT,
@@ -28,10 +33,40 @@ def init_db(path="oracle.db"):
         key TEXT PRIMARY KEY,
         value TEXT
     );
+    CREATE TABLE IF NOT EXISTS file_hashes(
+        path TEXT PRIMARY KEY,
+        hash TEXT
+    );
+    CREATE TABLE IF NOT EXISTS proposals(
+        id TEXT PRIMARY KEY,
+        title TEXT,
+        body TEXT,
+        citations TEXT,
+        content_hash TEXT,
+        status TEXT,
+        result_url TEXT,
+        created_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS approval_tokens(
+        token_hash TEXT PRIMARY KEY,
+        proposal_id TEXT,
+        content_hash TEXT,
+        session_id TEXT,
+        expires_at TEXT,
+        used INTEGER DEFAULT 0
+    );
+    CREATE TABLE IF NOT EXISTS approval_log(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        proposal_id TEXT,
+        event TEXT,
+        detail TEXT,
+        created_at TEXT
+    );
     """)
     conn.commit()
     return conn
 
+
 if __name__ == "__main__":
     init_db()
-    print("Database ready: oracle.db")
+    print("Database ready")
