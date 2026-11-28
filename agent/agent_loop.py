@@ -36,7 +36,9 @@ When you are done, call final_answer exactly once. Rules:
 - label "assumption": your own inference. It must have an empty evidence list.
 - Only cite evidence that appeared in tool results. Never invent paths, line numbers, SHAs or numbers.
 - Keep it short: at most 6 claims, each under 25 words, valid JSON only.
-- If the tools find nothing relevant, call final_answer with not_found=true and no claims.
+- Before answering, check that the exact name or term in the question (a class, strategy or feature) appears in a tool result. If it does not, do not substitute a similar thing: call final_answer with not_found=true and a note saying that exact name was not found.
+- If the question names a specific class, function, feature or strategy and get_symbol and search_code find nothing with that name, call final_answer with not_found=true and a note saying that name was not found. Do not answer as if it exists.
+- If the question asks about a feature, behavior or reason that the tool results do not show in this repository, call final_answer with not_found=true, no claims, and a note saying what you searched for. Do not fill the gap with general claims about what the code could be used for, and do not accept a false premise in the question.
 - For "why" questions, call git_history on the relevant lines. If it finds no explanatory history, say so
   with an assumption claim instead of guessing a reason."""
 
@@ -282,6 +284,9 @@ def run_agent(question, client=None, tools=None, model=None, verify_kwargs=None,
                     print("verifying claims against their evidence...")
                 checked, log2 = verify_semantic(checked, **(semantic_kwargs or {}))
                 log = log + log2
+            if checked.claims and not any(c.label != "assumption" for c in checked.claims):
+                checked.not_found = True
+                checked.note = checked.note or "No evidence-backed claims were found. The claims shown are assumptions."
             return checked, log, trace
 
     return (AnswerResult(not_found=True, note="Agent did not finish within the step limit."),

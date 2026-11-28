@@ -51,8 +51,6 @@ def _default_issue_kind(number):
 def _check_evidence(e, repo_root, index_ranges, commit_exists, issue_kind):
     """Return an error string, or None if the evidence exists."""
     if e.type == "code":
-        if e.path is None or e.start is None or e.end is None:
-            return "code evidence is missing path/start/end"
         f = Path(repo_root) / e.path
         if not f.is_file():
             return f"file not found: {e.path}"
@@ -130,7 +128,11 @@ def _evidence_text(e, repo_root, commit_message, issue_text):
 
 
 JUDGE_PROMPT = """You are a strict fact checker. Decide whether the EVIDENCE supports the CLAIM.
-Use only the evidence below, nothing else.
+Use only the evidence below, nothing else. Do not give the benefit of the doubt.
+The evidence must be about the same specific thing the claim is about. A generic capability
+(for example a function that sends any HTTP request) does NOT support a claim about a specific
+feature (for example GraphQL support) unless the evidence itself mentions that feature.
+When in doubt, answer partial or unsupported.
 - supported: the evidence clearly shows the whole claim
 - partial: the evidence shows only part of the claim, or the claim goes beyond it
 - unsupported: the evidence does not show the claim
