@@ -1,8 +1,9 @@
 import re
+from pathlib import Path
 from git import Repo
 from db import init_db
 
-REPO_PATH = "repos/requests"
+REPO_PATH = str(Path(__file__).resolve().parent / "repos" / "requests")
 REF_PATTERN = re.compile(r"#(\d+)")
 
 # Commits about tooling, not design: they never explain why code exists
