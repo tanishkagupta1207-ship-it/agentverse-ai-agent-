@@ -203,7 +203,7 @@ def run_agent(question, client=None, tools=None, model=None, verify_kwargs=None,
                     "Call the final_answer tool now. Keep it short: at most 4 claims, "
                     "each under 20 words, valid JSON only.")})
                 continue
-            malformed = any(k in err for k in (
+            malformed = any(k in err for k in ( 
                 "tool call validation failed", "parsing failed",
                 "failed to parse", "could not be parsed"))
             if malformed:
