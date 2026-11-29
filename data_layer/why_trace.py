@@ -1,7 +1,14 @@
+import os
 import re
 from pathlib import Path
+
+import requests
+from dotenv import load_dotenv
 from git import Repo
+
 from db import init_db
+
+load_dotenv()
 
 REPO_PATH = str(Path(__file__).resolve().parent.parent / "repos" / "requests")
 REF_PATTERN = re.compile(r"#(\d+)")
@@ -12,13 +19,49 @@ NOISE_PATTERN = re.compile(
 )
 
 
+def _fetch_and_cache(conn, number):
+    """Fetch one issue/PR from GitHub and store it. Returns (number, title, is_pr) or None."""
+    try:
+        resp = requests.get(
+            f"https://api.github.com/repos/psf/requests/issues/{number}",
+            headers={
+                "Authorization": f"Bearer {os.getenv('GITHUB_TOKEN')}",
+                "Accept": "application/vnd.github+json",
+            },
+            timeout=15,
+        )
+        if resp.status_code != 200:
+            return None
+        d = resp.json()
+        is_pr = 1 if "pull_request" in d else 0
+        conn.execute(
+            "INSERT OR REPLACE INTO issues VALUES (?,?,?,?,?,?,?,?)",
+            (
+                d["number"],
+                d["title"],
+                d.get("body") or "",
+                d["state"],
+                ",".join(l["name"] for l in d["labels"]),
+                d["created_at"],
+                d["updated_at"],
+                is_pr,
+            ),
+        )
+        conn.commit()
+        return (d["number"], d["title"], is_pr)
+    except Exception:
+        return None
+
+
 def trace(path, start, end):
     conn = init_db()
     repo = Repo(REPO_PATH)
 
     # All commits that touched these lines (newest first)
     out = repo.git.log(f"-L{start},{end}:{path}", "-s", "--format=%H")
-    shas = list(dict.fromkeys(l.strip() for l in out.splitlines() if len(l.strip()) == 40))
+    shas = list(dict.fromkeys(
+        l.strip() for l in out.splitlines() if re.fullmatch(r"[0-9a-f]{40}", l.strip())
+    ))
 
     timeline = []
     for sha in shas:
@@ -28,11 +71,11 @@ def trace(path, start, end):
         for n in refs:
             row = conn.execute(
                 "SELECT number, title, is_pr FROM issues WHERE number = ?", (n,)
-            ).fetchone()
+            ).fetchone() or _fetch_and_cache(conn, n)
             if row:
                 linked.append({"number": row[0], "title": row[1], "is_pr": bool(row[2])})
             else:
-                # Keep the reference even if the issue is not in the local database
+                # Keep the reference even if the issue could not be found or fetched
                 linked.append({"number": n, "title": None, "is_pr": None})
         timeline.append({
             "sha": sha[:7],
@@ -42,14 +85,15 @@ def trace(path, start, end):
             "linked": linked,
         })
 
-    # If no commit links to an issue or PR, there is no explanation available
     reason_words = (
         "fix", "bug", "because", "regression", "crash",
         "security", "leak", "avoid", "deprecat", "broken",
     )
+
     def _text(t):
         return (t["message"] + " " + " ".join((i["title"] or "") for i in t["linked"])).lower()
 
+    # found depends on reason words; linked always keeps every reference
     has_reason = any(
         t["linked"]
         and not NOISE_PATTERN.search(_text(t))
@@ -88,7 +132,7 @@ if __name__ == "__main__":
     for t in result["timeline"]:
         print(f"- {t['date']} {t['sha']} {t['message']}")
         for i in t["linked"]:
-            kind = "PR" if i["is_pr"] else "Issue"
+            kind = {True: "PR", False: "Issue", None: "Ref"}[i["is_pr"]]
             print(f"    {kind} #{i['number']}: {i['title']}")
     print("found:", result["found"])
     if result["note"]:
