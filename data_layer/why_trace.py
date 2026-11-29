@@ -3,7 +3,7 @@ from pathlib import Path
 from git import Repo
 from db import init_db
 
-REPO_PATH = str(Path(__file__).resolve().parent / "repos" / "requests")
+REPO_PATH = str(Path(__file__).resolve().parent.parent / "repos" / "requests")
 REF_PATTERN = re.compile(r"#(\d+)")
 
 # Commits about tooling, not design: they never explain why code exists
@@ -31,6 +31,9 @@ def trace(path, start, end):
             ).fetchone()
             if row:
                 linked.append({"number": row[0], "title": row[1], "is_pr": bool(row[2])})
+            else:
+                # Keep the reference even if the issue is not in the local database
+                linked.append({"number": n, "title": None, "is_pr": None})
         timeline.append({
             "sha": sha[:7],
             "date": c.committed_datetime.date().isoformat(),
@@ -45,7 +48,7 @@ def trace(path, start, end):
         "security", "leak", "avoid", "deprecat", "broken",
     )
     def _text(t):
-        return (t["message"] + " " + " ".join(i["title"] for i in t["linked"])).lower()
+        return (t["message"] + " " + " ".join((i["title"] or "") for i in t["linked"])).lower()
 
     has_reason = any(
         t["linked"]
@@ -68,7 +71,8 @@ def git_history(path, start_line, end_line):
     for t in r["timeline"]:
         evidence.append({"type": "commit", "sha": t["sha"]})
         for i in t["linked"]:
-            evidence.append({"type": "pr" if i["is_pr"] else "issue", "number": i["number"]})
+            kind = {True: "pr", False: "issue", None: "ref"}[i["is_pr"]]
+            evidence.append({"type": kind, "number": i["number"]})
     found = r["has_explanatory_history"]
     return {
         "timeline": r["timeline"],

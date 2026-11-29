@@ -9,8 +9,7 @@ from db import init_db
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from agent.indexer import delete_file_chunks, index_file  # noqa: E402
 
-REPO_PATH = str(Path(__file__).resolve().parent / "repos" / "requests")
-
+REPO_PATH = str(ROOT / "repos" / "requests")
 
 def get_last_sha(conn):
     row = conn.execute("SELECT value FROM meta WHERE key = 'last_indexed_sha'").fetchone()
