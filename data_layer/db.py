@@ -2,8 +2,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-DEFAULT_DB = str(Path(__file__).resolve().parent / "oracle.db")
-
+DEFAULT_DB = str(Path(__file__).resolve().parent.parent / "oracle.db")
 
 def init_db(path=None):
     # ORACLE_DB lets tests use a temporary database
