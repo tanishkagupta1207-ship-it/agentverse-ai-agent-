@@ -9,8 +9,9 @@ try:
 except ImportError:
     from chunker import SKIP_DIRS
 
-REPO_PATH = "repos/requests"
-DB_PATH = "oracle.db"
+ROOT = Path(__file__).resolve().parent.parent
+REPO_PATH = str(ROOT / "repos" / "requests")
+DB_PATH = str(ROOT / "oracle.db")
 LEVELS = ("beginner", "intermediate", "experienced")
 
 # Heuristic weights per level (ours, to be tuned on the test repos). Each sums to 1.
@@ -21,7 +22,7 @@ WEIGHTS_BY_LEVEL = {
     "experienced":  {"clarity": 0.20, "scope": 0.05, "files": 0.05, "tests": 0.05, "activity": 0.10, "fit": 0.55},
 }
 EXCLUDE_LABELS = ("question", "needs info", "discussion")
-
+HARD_TOPICS = re.compile(r"\b(ssl|tls|certificate|regression)", re.I)
 
 def _repo_index(repo_root):
     """basename -> path for source files, plus all test code as one lowercase string."""
@@ -80,6 +81,8 @@ def _scope(body, labels):
         s += 0.2
     if any("good first" in l for l in low):
         s += 0.2
+    if HARD_TOPICS.search(body):
+        s -= 0.25
     return max(0.0, min(1.0, s)), f"{words} words" + (", feature request" if any("feature" in l for l in low) else "")
 
 
@@ -128,7 +131,7 @@ def rank_issues(level="beginner", n=5, db_path=DB_PATH, repo_root=REPO_PATH, now
             continue
         mentioned = _mentioned_files(f"{title}\n{body}", files)
         clarity, c_note = _clarity(title, body)
-        scope, s_note = _scope(body, labels)
+        scope, s_note = _scope(f"{title}\n{body}", labels)
         f_score = _files_score(len(mentioned))
         if mentioned:
             tests = sum(_has_tests(p, files, tests_text) for p in mentioned) / len(mentioned)
