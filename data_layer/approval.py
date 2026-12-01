@@ -89,6 +89,21 @@ def issue_approval_token(proposal_id, session_id):
     return token
 
 
+def reject_proposal(proposal_id, session_id="default"):
+    """Called ONLY by the UI's Reject button. Never calls GitHub."""
+    conn = init_db()
+    cur = conn.execute(
+        "UPDATE proposals SET status='rejected' WHERE id=? AND status='pending'",
+        (proposal_id,),
+    )
+    conn.commit()
+    if cur.rowcount != 1:
+        _log(conn, proposal_id, "reject_refused", "proposal missing or not pending")
+        return {"rejected": False, "reason": "proposal missing or not pending"}
+    _log(conn, proposal_id, "user_rejected", f"session={session_id}")
+    return {"rejected": True}
+
+
 def _post_issue(repo, title, body):
     resp = requests.post(
         f"https://api.github.com/repos/{repo}/issues",
