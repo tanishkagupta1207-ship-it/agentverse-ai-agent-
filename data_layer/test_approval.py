@@ -41,4 +41,20 @@ r = approval.create_issue(pid, tok, "s1")
 assert r["created"] is False and "expired" in r["reason"], r
 print("Test 3 passed: expired token is rejected")
 
+# Test 4: missing and wrong tokens are rejected
+pid = new_proposal()
+for bad in (None, "wrong-token"):
+    r = approval.create_issue(pid, bad, "s1")
+    assert r["created"] is False and "invalid token" in r["reason"], r
+print("Test 4 passed: missing and wrong tokens are rejected")
+
+# Test 5: a rejected proposal cannot be approved or created
+pid = new_proposal()
+tok = approval.issue_approval_token(pid, "s1")
+assert approval.reject_proposal(pid, "s1")["rejected"] is True
+assert approval.issue_approval_token(pid, "s1") is None
+r = approval.create_issue(pid, tok, "s1")
+assert r["created"] is False and "rejected" in r["reason"], r
+print("Test 5 passed: rejected proposal cannot be used")
+
 print("All approval tests passed")
