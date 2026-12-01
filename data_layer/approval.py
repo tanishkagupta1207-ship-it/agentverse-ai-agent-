@@ -57,7 +57,7 @@ def edit_proposal(proposal_id, title, body, citations):
     conn = init_db()
     chash = _content_hash(title, body, citations)
     conn.execute(
-        "UPDATE proposals SET title=?, body=?, citations=?, content_hash=? WHERE id=?",
+        "UPDATE proposals SET title=?, body=?, citations=?, content_hash=? WHERE id=? AND status='pending'",
         (title, body, json.dumps(citations), chash, proposal_id),
     )
     conn.commit()
