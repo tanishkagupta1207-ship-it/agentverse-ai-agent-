@@ -57,4 +57,30 @@ r = approval.create_issue(pid, tok, "s1")
 assert r["created"] is False and "rejected" in r["reason"], r
 print("Test 5 passed: rejected proposal cannot be used")
 
+# Test 6: unknown proposal
+r = approval.create_issue("doesnotexist", "x", "s1")
+assert r["created"] is False and "unknown proposal" in r["reason"], r
+
+# Test 7: token used from another session
+pid = new_proposal()
+tok = approval.issue_approval_token(pid, "s1")
+r = approval.create_issue(pid, tok, "s2")
+assert r["created"] is False and "another session" in r["reason"], r
+
+# Test 8: token issued for a different proposal
+pid_a, pid_b = new_proposal(), new_proposal()
+tok_a = approval.issue_approval_token(pid_a, "s1")
+r = approval.create_issue(pid_b, tok_a, "s1")
+assert r["created"] is False and "another proposal" in r["reason"], r
+
+# Test 9: unsafe target repo
+pid = new_proposal()
+tok = approval.issue_approval_token(pid, "s1")
+for bad in ("psf/requests", ""):
+    os.environ["TARGET_REPO"] = bad
+    r = approval.create_issue(pid, tok, "s1")
+    assert r["created"] is False and "TARGET_REPO" in r["reason"], r
+os.environ["TARGET_REPO"] = "test-user/test-repo"
+print("Tests 6-9 passed")
+
 print("All approval tests passed")
