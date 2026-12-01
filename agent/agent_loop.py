@@ -3,7 +3,10 @@ import os
 import sys
 import time
 from pathlib import Path
-
+try:
+    from agent.issue_ranker import rank_issues
+except ImportError:
+    from issue_ranker import rank_issues
 from dotenv import load_dotenv
 from pydantic import ValidationError
 
@@ -25,11 +28,9 @@ MAX_TOOL_CHARS = 3500
 
 SYSTEM_PROMPT = """You are Oracle Onboard, an assistant that answers questions about a Python repository.
 Use the tools to find evidence. Do not answer from memory.
-Use ONLY the tools provided (search_code, get_symbol, get_callers, git_history, get_issue_or_pr, list_issues, final_answer). Never call any other tool, such as open_file or browsing tools.
-Make at most 5 tool calls in total before answering.
+Use ONLY the tools provided (search_code, get_symbol, get_callers, git_history, get_issue_or_pr, list_issues, rank_issues, propose_issue, final_answer). Never call any other tool, such as open_file or browsing tools.Make at most 5 tool calls in total before answering.
 Do not repeat a search for something you already found. Once get_symbol or search_code returns the code you need, move on or answer.
-
-When you are done, call final_answer exactly once. Rules:
+When the user asks which issues to start with, call rank_issues ONCE with their experience level. Do not call list_issues or get_issue_or_pr afterwards. Then make one history_backed claim per issue, in rank order, citing {"type": "issue", "number": N}. Each claim only says in plain words what the issue reports or asks for, based on its title. Do not put scores, rankings or opinions about difficulty in the claims; the scores are shown separately.- Call propose_issue only if the user explicitly asks you to draft or file a GitHub issue. It only saves a draft. Never say an issue was created; tell the user the draft is waiting for their approval.Put the proposal_id in the final_answer note, for example: "Draft issue 7b15e245dda1 is waiting for your approval."
 - Each claim is ONE fact. Split compound statements into separate claims.
 - label "verified": backed by code evidence: type "code", path, and start/end = a search_code/get_symbol result's start_line/end_line, or a get_callers entry's path and line (use line for both start and end).
 - label "history_backed": backed by a commit, issue or pr copied from git_history / get_issue_or_pr results.
@@ -40,7 +41,9 @@ When you are done, call final_answer exactly once. Rules:
 - If the question names a specific class, function, feature or strategy and get_symbol and search_code find nothing with that name, call final_answer with not_found=true and a note saying that name was not found. Do not answer as if it exists.
 - If the question asks about a feature, behavior or reason that the tool results do not show in this repository, call final_answer with not_found=true, no claims, and a note saying what you searched for. Do not fill the gap with general claims about what the code could be used for, and do not accept a false premise in the question.
 - For "why" questions, call git_history on the relevant lines. If it finds no explanatory history, say so
-  with an assumption claim instead of guessing a reason."""
+  with an assumption claim instead of guessing a reason.
+- For "why" questions: find the function's line range with get_symbol, call git_history once with that range, and look at the newest commits. If a commit message mentions a PR or issue like (#7272), call get_issue_or_pr on that number and use its title and description as the stated reason. Cite the commit and the PR or issue in a history_backed claim. Do not call git_history repeatedly on the same lines.
+- For "why" questions: use get_symbol or search_code to find the function's exact line range, call git_history with that range, and if the timeline has a commit or linked issue/PR, cite it as a history_backed claim, using the commit message as the stated reason. Call get_issue_or_pr on a linked number to read its description."""
 
 TOOL_SPECS = [
     {"type": "function", "function": {
@@ -82,6 +85,13 @@ TOOL_SPECS = [
             "include_prs": {"type": "boolean"},
             "limit": {"type": "integer"}}}}},
     {"type": "function", "function": {
+        "name": "rank_issues",
+        "description": "Rank open GitHub issues for a developer's experience level. Returns the top issues, each with a score breakdown. Use when the user asks which issues to start with.",
+        "parameters": {"type": "object", "properties": {
+            "level": {"type": "string", "enum": ["beginner", "intermediate", "experienced"]},
+            "n": {"type": "integer", "description": "number of issues, default 5"}},
+            "required": ["level"]}}},
+    {"type": "function", "function": {
         "name": "final_answer",
         "description": "Submit the final structured answer. Call once, when done.",
         "parameters": {"type": "object", "properties": {
@@ -102,7 +112,26 @@ TOOL_SPECS = [
             "note": {"type": "string"}},
             "required": ["claims"]}}},
 ]
+def propose_issue_safe(title, body, citations=None):
+    """Draft only. Caps sizes and removes anything token-like before the model sees it."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "data_layer"))
+    from approval import propose_issue
+    r = propose_issue(str(title)[:200], str(body)[:4000],
+                      [str(c)[:200] for c in (citations or [])][:10])
+    return {k: v for k, v in r.items() if "token" not in k.lower()}
 
+
+TOOL_SPECS.insert(-1, {"type": "function", "function": {
+    "name": "propose_issue",
+    "description": ("Draft a GitHub issue for the user to approve. Use ONLY when the user "
+                    "explicitly asks to file or create an issue. It only saves a draft; a "
+                    "human must approve it in the UI."),
+    "parameters": {"type": "object", "properties": {
+        "title": {"type": "string"},
+        "body": {"type": "string"},
+        "citations": {"type": "array", "items": {"type": "string"},
+                      "description": "e.g. src/requests/sessions.py:186-307"}},
+        "required": ["title", "body"]}}})
 
 def make_client():
     from openai import OpenAI
@@ -111,16 +140,22 @@ def make_client():
         sys.exit("No API key. Put LLM_API_KEY=... in your .env file.")
     return OpenAI(api_key=key, base_url=os.getenv("LLM_BASE_URL") or None)
 
+def rank_issues_tool(level="beginner", n=5):
+    return {"issues": rank_issues(level, n)}
 
-def default_tools():
+def _base_tools():
     # B's tools live in data_layer/ and import each other by bare name
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "data_layer"))
     from why_trace import git_history
     from issue_tools import get_issue_or_pr, list_issues
     return {"search_code": search_code, "get_symbol": get_symbol,
             "get_callers": get_callers, "git_history": git_history,
-            "get_issue_or_pr": get_issue_or_pr, "list_issues": list_issues}
-
+            "get_issue_or_pr": get_issue_or_pr, "list_issues": list_issues,"rank_issues": rank_issues_tool,
+}
+def default_tools():
+    tools = _base_tools()
+    tools["propose_issue"] = propose_issue_safe
+    return tools
 
 def _clean(obj):
     """Drop None values so the pydantic evidence union validates."""
@@ -151,6 +186,11 @@ def _compact(name, r):
         return {**r, "body": r["body"][:800]}
     if name == "list_issues":
         return {**r, "issues": r.get("issues", [])[:10]}
+    if name == "rank_issues":
+        return {"issues": [{"number": i["number"], "title": i["title"][:90],
+                            "total": i["total"],
+                            "scores": {k: v["score"] for k, v in i["breakdown"].items()}}
+                           for i in r.get("issues", [])]}
     return r
 
 
@@ -216,7 +256,7 @@ def run_agent(question, client=None, tools=None, model=None, verify_kwargs=None,
                     messages.append({"role": "user", "content": (
                         "Your last output was invalid. Call one tool with valid JSON arguments. "
                         "Use only: search_code, get_symbol, get_callers, git_history, "
-                        "get_issue_or_pr, list_issues, final_answer.")})
+                        "get_issue_or_pr, list_issues, rank_issues, propose_issue, final_answer.")})
                     continue
                 return (AnswerResult(not_found=True,
                                      note="The model kept producing invalid tool calls."),
@@ -297,6 +337,8 @@ if __name__ == "__main__":
     q = " ".join(sys.argv[1:]) or "How does requests handle redirects?"
     answer, log, trace = run_agent(q, verbose=True)
     print("Tools used:", [t["tool"] for t in trace])
+    if answer.note and not answer.not_found:
+        print("NOTE:", answer.note)
     if answer.not_found:
         print("NOT FOUND:", answer.note or "(model gave no reason)")
     for c in answer.claims:
@@ -305,6 +347,13 @@ if __name__ == "__main__":
             print("   ", e.model_dump())
         if c.note:
             print("    note:", c.note)
+    if any(t["tool"] == "rank_issues" for t in trace):
+        print("\nRanking (computed by the ranker, not by the LLM):")
+        for t in trace:
+            if t["tool"] == "rank_issues":
+                for r in rank_issues(t["args"].get("level", "beginner"), t["args"].get("n", 5)):
+                    print(f"  #{r['number']}  {r['total']}  " + " | ".join(
+                        f"{k} {v['score']}" for k, v in r["breakdown"].items()))
     if log:
         print("\nVerifier log:")
         for entry in log:
