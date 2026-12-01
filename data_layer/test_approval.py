@@ -28,9 +28,9 @@ pid = new_proposal()
 tok = approval.issue_approval_token(pid, "s1")
 assert approval.create_issue(pid, tok, "s1")["created"] is True
 r = approval.create_issue(pid, tok, "s1")
-assert r["created"] is False, r
-print("Test 2 passed: token is single-use")
 
+print("Test 2 passed: token is single-use")
+assert r["created"] is False, r
 # Test 3: an expired token fails
 pid = new_proposal()
 tok = approval.issue_approval_token(pid, "s1")
