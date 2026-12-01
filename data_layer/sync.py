@@ -9,6 +9,7 @@ from db import init_db
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from agent.indexer import delete_file_chunks, index_file  # noqa: E402
 
+ROOT = Path(__file__).resolve().parent.parent
 REPO_PATH = str(ROOT / "repos" / "requests")
 
 def get_last_sha(conn):
