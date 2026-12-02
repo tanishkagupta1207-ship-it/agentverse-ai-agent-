@@ -104,6 +104,19 @@ def reject_proposal(proposal_id, session_id="default"):
     return {"rejected": True}
 
 
+def get_proposal(proposal_id):
+    """Read-only. Returns the proposal for the UI preview, or None. Never returns tokens."""
+    conn = init_db()
+    row = conn.execute(
+        "SELECT id, title, body, citations, status FROM proposals WHERE id=?",
+        (proposal_id,),
+    ).fetchone()
+    if row is None:
+        return None
+    return {"proposal_id": row[0], "title": row[1], "body": row[2],
+            "citations": json.loads(row[3]), "status": row[4]}
+
+
 def _post_issue(repo, title, body):
     resp = requests.post(
         f"https://api.github.com/repos/{repo}/issues",
