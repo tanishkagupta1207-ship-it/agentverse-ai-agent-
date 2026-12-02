@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+import re
 import time
 from pathlib import Path
 try:
@@ -309,8 +310,13 @@ def run_agent(question, client=None, tools=None, model=None, verify_kwargs=None,
                 if over_budget:
                     result = json.dumps({"error": "Tool budget used up. Call final_answer now."})
                 else:
-                    trace.append({"tool": name, "args": args})
-                    result = _run_tool(tools, name, args)
+                    esult = _run_tool(tools, name, args)
+                    entry = {"tool": name, "args": args}
+                    if name == "propose_issue":
+                        m = re.search(r'"proposal_id":\s*"(\w+)"', result)
+                        if m:
+                            entry["proposal_id"] = m.group(1)
+                    trace.append(entry)
                     if verbose:
                         print(f"    {name}({args}) -> {result[:200]}")
             else:
