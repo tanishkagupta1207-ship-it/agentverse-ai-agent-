@@ -91,4 +91,14 @@ assert g["status"] == "pending" and not any("token" in k for k in g), g
 assert approval.get_proposal("does-not-exist") is None
 print("Test 10 passed: get_proposal is read-only")
 
+# Test 11: a tampered stored hash is rejected even with a valid token
+pid = new_proposal()
+tok = approval.issue_approval_token(pid, "s1")
+conn = init_db()
+conn.execute("UPDATE proposals SET content_hash='tampered' WHERE id=?", (pid,))
+conn.commit()
+r = approval.create_issue(pid, tok, "s1")
+assert r["created"] is False and "stored hash" in r["reason"], r
+print("Test 11 passed: stored hash mismatch is rejected")
+
 print("All approval tests passed")

@@ -156,6 +156,8 @@ def create_issue(proposal_id, token, session_id="default"):
         return reject(f"proposal status is {status}")
 
     current_hash = _content_hash(title, body, citations)
+    if current_hash != stored_hash:
+        return reject("stored hash mismatch")
     token_hash = hashlib.sha256((token or "").encode()).hexdigest()
     row = conn.execute(
         "SELECT proposal_id, content_hash, session_id, expires_at, used "
