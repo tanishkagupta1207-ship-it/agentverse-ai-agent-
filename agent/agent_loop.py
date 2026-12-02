@@ -310,7 +310,7 @@ def run_agent(question, client=None, tools=None, model=None, verify_kwargs=None,
                 if over_budget:
                     result = json.dumps({"error": "Tool budget used up. Call final_answer now."})
                 else:
-                    esult = _run_tool(tools, name, args)
+                    result = _run_tool(tools, name, args)
                     entry = {"tool": name, "args": args}
                     if name == "propose_issue":
                         m = re.search(r'"proposal_id":\s*"(\w+)"', result)
