@@ -93,11 +93,10 @@ def trace(path, start, end):
     def _text(t):
         return (t["message"] + " " + " ".join((i["title"] or "") for i in t["linked"])).lower()
 
-    # found depends on reason words; linked always keeps every reference
+    # found = any linked issue/PR on a non-noise commit; linked always keeps every reference
     has_reason = any(
         t["linked"]
         and not NOISE_PATTERN.search(_text(t))
-        and any(w in _text(t) for w in reason_words)
         for t in timeline
     )
     return {
