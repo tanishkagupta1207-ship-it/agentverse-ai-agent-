@@ -1,0 +1,33 @@
+
+{
+  "architecture_questions": [
+    {"id": 1, "question": "What are the main responsibilities of the agent_loop module?"},
+    {"id": 2, "question": "How does run_agent process a user's question?"},
+    {"id": 3, "question": "How are tools registered and loaded in the agent?"},
+    {"id": 4, "question": "What is the purpose of the claims module?"},
+    {"id": 5, "question": "What types of evidence can a claim contain?"},
+    {"id": 6, "question": "How does the verifier check whether evidence exists?"},
+    {"id": 7, "question": "What is the difference between existence verification and semantic verification?"},
+    {"id": 8, "question": "How does search_code retrieve relevant code chunks?"},
+    {"id": 9, "question": "What are get_symbol and get_callers used for?"},
+    {"id": 10, "question": "How does the chunker divide repository files?"},
+    {"id": 11, "question": "What is the role of the indexer in the repository assistant?"},
+    {"id": 12, "question": "How does the brief module generate an onboarding brief?"},
+    {"id": 13, "question": "How does issue_ranker rank GitHub issues?"},
+    {"id": 14, "question": "What information can issue_tools retrieve from GitHub?"},
+    {"id": 15, "question": "How does why_trace retrieve the history of a section of code?"},
+    {"id": 16, "question": "How does the sync module detect repository changes?"},
+    {"id": 17, "question": "How does the approval module handle issue proposals and approval?"}
+  ],
+  "why_questions": [],
+  "unanswerable_questions": [
+    {"id": 1, "question": "Does requests support HTTP/2?", "expected_answer": "Not found in this repository"},
+    {"id": 2, "question": "Does requests support async/await?", "expected_answer": "Not found in this repository"},
+    {"id": 3, "question": "Does requests support WebSocket?", "expected_answer": "Not found in this repository"},
+    {"id": 4, "question": "Does requests provide GraphQL support?", "expected_answer": "Not found in this repository"},
+    {"id": 5, "question": "Does requests support gRPC?", "expected_answer": "Not found in this repository"},
+    {"id": 6, "question": "Does requests have a built-in response cache?", "expected_answer": "Not found in this repository"},
+    {"id": 7, "question": "Does requests provide OAuth2 flows?", "expected_answer": "Not found in this repository"},
+    {"id": 8, "question": "Does requests support OpenTelemetry tracing?", "expected_answer": "Not found in this repository"}
+  ]
+}
