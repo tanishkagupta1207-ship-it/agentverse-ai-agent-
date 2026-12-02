@@ -19,7 +19,53 @@
     {"id": 16, "question": "How does the sync module detect repository changes?"},
     {"id": 17, "question": "How does the approval module handle issue proposals and approval?"}
   ],
-  "why_questions": [],
+  "why_questions": [
+  {
+    "id": 1,
+    "question": "Why does super_len count encoded bytes for strings?",
+    "expected_answer": "Content-Length counted Unicode characters instead of bytes, so multi-byte strings (like emoji) got a wrong header.",
+    "commit": "3fd309a",
+    "issue": "#6586",
+    "function": "super_len (utils.py)",
+    "why_trace_found": true
+  },
+  {
+    "id": 2,
+    "question": "Why does super_len handle partially read files?",
+    "expected_answer": "A POST could hang when the body was a StringIO already positioned at the end.",
+    "commit": "5397ef7",
+    "issue": "#2872",
+    "function": "super_len (utils.py)",
+    "why_trace_found": true
+  },
+  {
+    "id": 3,
+    "question": "Why is the Authorization header stripped when the root URL changes?",
+    "expected_answer": "It was stripped only on a hostname change, so an https to http redirect could leak credentials. Now scheme, hostname and port are all checked.",
+    "commit": "3331e2a",
+    "issue": "#4716",
+    "function": "rebuild_auth (sessions.py)",
+    "why_trace_found": true
+  },
+  {
+    "id": 4,
+    "question": "Why are headers set to None not sent?",
+    "expected_answer": "Setting a default session header to None sent the text 'None' instead of removing the header.",
+    "commit": "d2f647c",
+    "issue": "#1920",
+    "function": "merge_setting (sessions.py)",
+    "why_trace_found": true
+  },
+  {
+    "id": 5,
+    "question": "Why does requests respect no_proxy?",
+    "expected_answer": "A user's localhost requests went through the HTTP proxy and failed even though no_proxy was set.",
+    "commit": "8da100f",
+    "issue": "#879",
+    "function": "should_bypass_proxies (utils.py)",
+    "why_trace_found": true
+  }
+],
   "unanswerable_questions": [
     {"id": 1, "question": "Does requests support HTTP/2?", "expected_answer": "Not found in this repository"},
     {"id": 2, "question": "Does requests support async/await?", "expected_answer": "Not found in this repository"},
