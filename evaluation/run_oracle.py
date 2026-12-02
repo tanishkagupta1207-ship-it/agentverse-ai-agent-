@@ -47,7 +47,7 @@ def main():
                     "note": result.note,
                     "claims": claims,
                     "downgrades": downgrades,
-                    "tools_used": [t.get("name") for t in trace if isinstance(t, dict)],
+                    "tools_used": [t.get("tool") for t in trace if isinstance(t, dict)],
                 })
                 status = "NOT_FOUND" if result.not_found else f"{len(claims)} claims"
             except Exception as e:
