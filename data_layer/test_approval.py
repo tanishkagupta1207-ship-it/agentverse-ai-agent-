@@ -83,4 +83,12 @@ for bad in ("psf/requests", ""):
 os.environ["TARGET_REPO"] = "test-user/test-repo"
 print("Tests 6-9 passed")
 
+# Test 10: get_proposal returns the preview and never any token
+pid = new_proposal()
+g = approval.get_proposal(pid)
+assert g["title"] == "Title" and g["body"] == "Body" and g["citations"] == ["src/a.py:1-5"], g
+assert g["status"] == "pending" and not any("token" in k for k in g), g
+assert approval.get_proposal("does-not-exist") is None
+print("Test 10 passed: get_proposal is read-only")
+
 print("All approval tests passed")
