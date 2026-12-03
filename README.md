@@ -6,7 +6,7 @@ AI-powered agent project developed for HackIndia AgentVerse 2026.
 
 1. **Clone and install**
 python -m venv venv
-venv\Scriptsctivate
+venv\Scripts ctivate
 pip install -r requirements.txt
 2. **Create `.env` in the repo root** (not in a subfolder). Copy `.env.example` and fill it in:
    - `LLM_API_KEY`: the model API key (ask the team; never commit it)
@@ -19,6 +19,7 @@ git -C repos/requests checkout <SHA from EVAL_COMMIT.txt>
 python data_layer/ingest_commits.py
 python data_layer/fetch_issues.py
 python data_layer/sync.py run
+Four why-question issues are fetched explicitly, because their commits fall outside the 500-commit ingestion window.
 5. **Check it worked**
 
 python data_layer/sync.py # added/modified/deleted/renamed should all be 0
