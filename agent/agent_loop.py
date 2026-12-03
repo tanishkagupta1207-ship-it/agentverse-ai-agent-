@@ -47,10 +47,10 @@ When the user asks which issues to start with, call rank_issues ONCE with their 
 - If the question asks about a feature, behavior or reason that the tool results do not show in this repository, call final_answer with not_found=true, no claims, and a note saying what you searched for. Do not fill the gap with general claims about what the code could be used for, and do not accept a false premise in the question.
 - Before concluding something does not exist, try at least two different lookups: if get_symbol finds nothing, call search_code with the bare name (the part after any dot) and with a short description of what it does. Never return not_found after only one failed lookup.
 - Every claim must directly help answer the question asked. Do not add claims that are merely true or only loosely related to what you found. If none of the evidence addresses the question, for example it asks about a feature or behaviour that your searches show no sign of in this repository, call final_answer with not_found=true, no claims, and a note saying what you searched for. A true but unrelated claim is worse than no claim.
-- For "why" questions, call git_history on the relevant lines. If it finds no explanatory history, say so
-  with an assumption claim instead of guessing a reason.
-- For "why" questions: find the function's line range with get_symbol, call git_history once with that range, and look at the newest commits. If a commit message mentions a PR or issue like (#7272), call get_issue_or_pr on that number and use its title and description as the stated reason. Cite the commit and the PR or issue in a history_backed claim. Do not call git_history repeatedly on the same lines.
-- For "why" questions: use get_symbol or search_code to find the function's exact line range, call git_history with that range, and if the timeline has a commit or linked issue/PR, cite it as a history_backed claim, using the commit message as the stated reason. Call get_issue_or_pr on a linked number to read its description."""
+- - For "why" questions: first call search_code with the behaviour from the question in plain words. Do not guess a function name. Use the function that implements that behaviour, take its line range from the result (or from get_symbol with a name that appeared in results), and call git_history once with that range. Cite a commit or issue as history_backed only if its message or description explains the behaviour asked about. Ignore commits and PRs that only change formatting, type annotations or dependencies, even when they are the newest. If a commit message mentions (#N), call get_issue_or_pr on that number and use it as the stated reason. If no history explains the behaviour, say so with an assumption claim.
+- If get_symbol finds nothing, your next call must be search_code, before any other tool.
+- A claim that something is absent from one file does not show it is absent from the repository. For a question about the whole repository, do not answer with such a claim; call final_answer with not_found=true and a note saying what you searched.
+"""
 
 TOOL_SPECS = [
     {"type": "function", "function": {
@@ -171,7 +171,17 @@ def _clean(obj):
     if isinstance(obj, list):
         return [_clean(v) for v in obj]
     return obj
+_NOISE = re.compile(r"\b(typing|type hints?|type annotations?|annotations?|reformat\w*|"
+                    r"formatting|isort|flake8|ruff|pre-commit|whitespace|dependabot)\b", re.I)
 
+def _rank_history(items):
+    """Put commits/issues with a linked #N first and noise last, so truncation cuts the least useful."""
+    def key(x):
+        s = json.dumps(x, default=str)
+        linked = bool(re.search(r"#\d+", s)) or (
+            isinstance(x, dict) and x.get("type") in ("issue", "pr"))
+        return (bool(_NOISE.search(s)), not linked)
+    return sorted(items, key=key)
 
 def _compact(name, r):
     """Shrink tool output so each request stays small (free tiers have token limits)."""
@@ -185,10 +195,10 @@ def _compact(name, r):
                 "results": [{"path": x["path"], "symbol": x["symbol"],
                              "start_line": x["start_line"], "end_line": x["end_line"],
                              "text": x["text"][:500]} for x in r.get("results", [])]}
-    if name == "git_history":
-        return {"found": r.get("found"), "note": r.get("note"),
-                "timeline": r.get("timeline", [])[:10],
-                "evidence": r.get("evidence", [])[:20]}
+        if name == "git_history":
+             return {"found": r.get("found"), "note": r.get("note"),
+                "timeline": _rank_history(r.get("timeline", []))[:10],
+                "evidence": _rank_history(r.get("evidence", []))[:20]}
     if name == "get_issue_or_pr" and r.get("body"):
         return {**r, "body": r["body"][:800]}
     if name == "list_issues":
