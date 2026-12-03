@@ -29,6 +29,7 @@ MAX_TOOL_CHARS = 3500
 
 SYSTEM_PROMPT = """You are Oracle Onboard, an assistant that answers questions about a Python repository.
 Use the tools to find evidence. Do not answer from memory.
+Call get_issue_or_pr only with a number that appeared in a git_history result, in a commit message from a tool result, or in the user's question. Never guess a number and never use 0. If no history result gave you a number, do not call it.
 Use ONLY the tools provided (search_code, get_symbol, get_callers, git_history, get_issue_or_pr, list_issues, rank_issues, propose_issue, final_answer). Never call any other tool, such as open_file or browsing tools.
 Make at most 5 tool calls in total before answering.
 Do not repeat a search for something you already found. Once get_symbol or search_code returns the code you need, move on or answer.
@@ -44,6 +45,8 @@ When the user asks which issues to start with, call rank_issues ONCE with their 
 - Before answering, check that the exact name or term in the question (a class, strategy or feature) appears in a tool result. If it does not, do not substitute a similar thing: call final_answer with not_found=true and a note saying that exact name was not found.
 - If the question names a specific class, function, feature or strategy and get_symbol and search_code find nothing with that name, call final_answer with not_found=true and a note saying that name was not found. Do not answer as if it exists.
 - If the question asks about a feature, behavior or reason that the tool results do not show in this repository, call final_answer with not_found=true, no claims, and a note saying what you searched for. Do not fill the gap with general claims about what the code could be used for, and do not accept a false premise in the question.
+- Before concluding something does not exist, try at least two different lookups: if get_symbol finds nothing, call search_code with the bare name (the part after any dot) and with a short description of what it does. Never return not_found after only one failed lookup.
+- Every claim must directly help answer the question asked. Do not add claims that are merely true or only loosely related to what you found. If none of the evidence addresses the question, for example it asks about a feature or behaviour that your searches show no sign of in this repository, call final_answer with not_found=true, no claims, and a note saying what you searched for. A true but unrelated claim is worse than no claim.
 - For "why" questions, call git_history on the relevant lines. If it finds no explanatory history, say so
   with an assumption claim instead of guessing a reason.
 - For "why" questions: find the function's line range with get_symbol, call git_history once with that range, and look at the newest commits. If a commit message mentions a PR or issue like (#7272), call get_issue_or_pr on that number and use its title and description as the stated reason. Cite the commit and the PR or issue in a history_backed claim. Do not call git_history repeatedly on the same lines.
@@ -202,11 +205,45 @@ def _run_tool(tools, name, args):
     try:
         if name == "search_code":
             args = {**args, "k": min(int(args.get("k", 5)), 5)}
+        if name == "get_issue_or_pr" and int(args.get("number") or 0) <= 0:
+            return json.dumps({"error": "number must be a real issue or PR number from a tool result"})
         out = json.dumps(_compact(name, tools[name](**args)), default=str)
     except Exception as e:  # tool errors go back to the model, not a crash
         out = json.dumps({"error": f"{type(e).__name__}: {e}"})
     return out[:MAX_TOOL_CHARS]
 
+RELEVANCE_PROMPT = """QUESTION: {question}
+
+CLAIMS:
+{claims}
+
+Which claims directly help answer the QUESTION itself?
+- A claim that is true but about something else does NOT count.
+- If the question asks whether a feature exists and the claims do not show that it does, only claims that say it was not found count.
+- If the question asks why, claims giving the history or stated reason count.
+- If the question asks how something works, claims about commits, pull requests, code formatting or type annotations do not count unless the question asks about history.
+Reply with JSON only: {{"relevant": ["<claim id>", ...]}}"""
+
+
+def _relevance_filter(client, model, question, answer):
+    """Drop claims that do not address the question; if none address it, abstain."""
+    if os.getenv("SKIP_RELEVANCE") == "1" or not answer.claims or answer.not_found:
+        return answer
+    listing = "\n".join(f"{c.id}: {c.text}" for c in answer.claims)
+    try:
+        r = client.chat.completions.create(
+            model=model, temperature=0,
+            messages=[{"role": "user", "content": RELEVANCE_PROMPT.format(
+                question=question, claims=listing)}])
+        m = re.search(r"\{.*\}", r.choices[0].message.content or "", re.DOTALL)
+        keep = {str(i) for i in json.loads(m.group(0))["relevant"]}
+    except Exception:
+        return answer          # judge failed: leave the answer alone
+    kept = [c for c in answer.claims if c.id in keep]
+    if not kept:
+        return AnswerResult(claims=[], not_found=True,
+                            note="Nothing found in this repository that addresses the question.")
+    return AnswerResult(claims=kept, not_found=answer.not_found, note=answer.note)
 
 def run_agent(question, client=None, tools=None, model=None, verify_kwargs=None,
               verbose=False, semantic=None, semantic_kwargs=None):
@@ -325,6 +362,7 @@ def run_agent(question, client=None, tools=None, model=None, verify_kwargs=None,
 
         tool_steps += 1
         if final is not None:
+            final = _relevance_filter(client, model, question, final)
             checked, log = verify_existence(final, **(verify_kwargs or {}))
             if semantic is None:
                 semantic = os.getenv("SKIP_SEMANTIC") != "1"

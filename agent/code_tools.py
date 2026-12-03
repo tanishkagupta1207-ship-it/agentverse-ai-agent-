@@ -22,13 +22,19 @@ def _chunks(repo_root):
 
 
 def get_symbol(name, repo_root=REPO_PATH, limit=5):
-    """Find where a function, method or class is defined (e.g. 'Session.send')."""
-    n = name.strip().lower()
+    """Find where a function, method or class is defined (e.g. 'Session.send').
+    Dotted names are tolerated: 'requests.get' is retried as 'get'."""
+    parts = name.strip().split(".")
+    candidates = [".".join(parts[i:]).lower() for i in range(len(parts))]
     chunks = _chunks(repo_root)
-    hits = [c for c in chunks
-            if c["symbol"].lower() == n or c["symbol"].lower().endswith("." + n)]
+    hits = []
+    for n in candidates:                       # longest dotted form first
+        hits = [c for c in chunks
+                if c["symbol"].lower() == n or c["symbol"].lower().endswith("." + n)]
+        if hits:
+            break
     if not hits:
-        hits = [c for c in chunks if n in c["symbol"].lower()]
+        hits = [c for c in chunks if candidates[-1] in c["symbol"].lower()]
     hits.sort(key=lambda c: _is_test(c["path"]))
     hits = hits[:limit]
     results = [{"path": c["path"], "symbol": c["symbol"], "start_line": c["start_line"],
