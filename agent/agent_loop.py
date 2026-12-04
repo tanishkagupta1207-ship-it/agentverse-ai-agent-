@@ -195,8 +195,8 @@ def _compact(name, r):
                 "results": [{"path": x["path"], "symbol": x["symbol"],
                              "start_line": x["start_line"], "end_line": x["end_line"],
                              "text": x["text"][:500]} for x in r.get("results", [])]}
-        if name == "git_history":
-             return {"found": r.get("found"), "note": r.get("note"),
+    if name == "git_history":
+        return {"found": r.get("found"), "note": r.get("note"),
                 "timeline": _rank_history(r.get("timeline", []))[:10],
                 "evidence": _rank_history(r.get("evidence", []))[:20]}
     if name == "get_issue_or_pr" and r.get("body"):
