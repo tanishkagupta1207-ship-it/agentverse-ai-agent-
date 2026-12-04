@@ -225,3 +225,5 @@ venv/
 repos/
 chroma_db/
 chroma_db_eval_backup/
+chroma_db_backup/
+DB_PATH/
