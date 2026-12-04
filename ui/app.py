@@ -12,6 +12,13 @@ for p in (ROOT, ROOT / "data_layer"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
+import subprocess
+_REQ = ROOT / "repos" / "requests"
+if not (_REQ / ".git").exists():
+    _REQ.parent.mkdir(exist_ok=True)
+    subprocess.run(["git", "clone", "https://github.com/psf/requests.git", str(_REQ)], check=True)
+    subprocess.run(["git", "-C", str(_REQ), "checkout", "3c7baaa"], check=True)
+
 from agent.agent_loop import run_agent
 import approval
 
