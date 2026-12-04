@@ -1,0 +1,1898 @@
+[
+  {
+    "category": "architecture_questions",
+    "id": 1,
+    "question": "How does requests.get relate to requests.request?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": "",
+    "claims": [
+      {
+        "text": "The function requests.get sends an HTTP GET request using the requests library.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/api.py",
+            "start": 74,
+            "end": 87
+          }
+        ]
+      },
+      {
+        "text": "The function requests.request can be used to send different types of HTTP requests, including GET.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/api.py",
+            "start": 24,
+            "end": 71
+          }
+        ]
+      },
+      {
+        "text": "requests.get is a specific wrapper around requests.request with the 'GET' method.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      },
+      {
+        "text": "requests.request is called within requests.get to handle the request with parameters provided.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/api.py",
+            "start": 87,
+            "end": 87
+          }
+        ]
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence clearly shows that the function 'get' sends a GET request using the requests library."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence explicitly states that the method parameter can be 'GET' and shows usage of requests.request with 'GET'."
+      },
+      {
+        "claim_id": "4",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence shows requests.request is called within requests.get with parameters."
+      }
+    ],
+    "tools_used": [
+      "get_symbol",
+      "get_symbol",
+      "git_history",
+      "git_history",
+      "get_callers",
+      "get_callers",
+      "git_history"
+    ],
+    "seconds": 32.7
+  },
+  {
+    "category": "architecture_questions",
+    "id": 2,
+    "question": "How does a Session combine its own settings with the settings passed for one request?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": null,
+    "claims": [
+      {
+        "text": "The method 'merge_setting' combines a request's settings with those of the session.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/sessions.py",
+            "start": 76,
+            "end": 105
+          }
+        ]
+      },
+      {
+        "text": "The 'Session.merge_environment_settings' method merges environment settings with session settings.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/sessions.py",
+            "start": 831,
+            "end": 868
+          }
+        ]
+      },
+      {
+        "text": "The 'Session.prepare_request' method constructs a request, integrating settings from both the request and session.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/sessions.py",
+            "start": 511,
+            "end": 555
+          }
+        ]
+      },
+      {
+        "text": "The overall mechanism combines settings from the session initializer and the specific request parameters.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence describes how 'merge_setting' combines request and session settings."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence describes the 'merge_environment_settings' method merging environment settings with session settings."
+      },
+      {
+        "claim_id": "3",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence clearly states that the method constructs a PreparedRequest with settings merged from both the Request and Session."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "git_history",
+      "git_history",
+      "git_history",
+      "git_history"
+    ],
+    "seconds": 43.2
+  },
+  {
+    "category": "architecture_questions",
+    "id": 3,
+    "question": "How does requests follow redirects?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": "",
+    "claims": [
+      {
+        "text": "The `get_redirect_target` method processes response redirects and returns the redirect URI or None.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/sessions.py",
+            "start": 134,
+            "end": 152
+          }
+        ]
+      },
+      {
+        "text": "The `resolve_redirects` method manages the redirect process, yielding responses or requests during the process.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/sessions.py",
+            "start": 186,
+            "end": 307
+          }
+        ]
+      },
+      {
+        "text": "The `is_redirect` property of the Response class indicates if the response is a well-formed HTTP redirect.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/models.py",
+            "start": 876,
+            "end": 881
+          }
+        ]
+      },
+      {
+        "text": "The `rebuild_method` method adjusts the request method when redirected according to certain specifications.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/sessions.py",
+            "start": 370,
+            "end": 392
+          }
+        ]
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence describes the method returning a redirect URI or None."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence describes the `resolve_redirects` method as returning a generator of Responses or Requests."
+      },
+      {
+        "claim_id": "3",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence clearly states that `is_redirect` indicates a well-formed HTTP redirect."
+      },
+      {
+        "claim_id": "4",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence clearly shows that the `rebuild_method` method adjusts the request method based on response status codes."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "git_history",
+      "git_history",
+      "git_history",
+      "git_history",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "get_issue_or_pr"
+    ],
+    "seconds": 26.4
+  },
+  {
+    "category": "architecture_questions",
+    "id": 4,
+    "question": "What does HTTPAdapter do when a request is sent?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": null,
+    "claims": [
+      {
+        "text": "When a request is sent, HTTPAdapter's send method is invoked to transmit the prepared request.",
+        "label": "assumption",
+        "note": "Not supported by cited evidence: The evidence does not show the invocation of the send method.",
+        "evidence": []
+      },
+      {
+        "text": "The send method returns a Response object after transmitting the request.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/adapters.py",
+            "start": 128,
+            "end": 151
+          }
+        ]
+      },
+      {
+        "text": "The request method in the Session class calls HTTPAdapter's send to execute the request.",
+        "label": "assumption",
+        "note": "Not supported by cited evidence: The evidence does not mention HTTPAdapter's send method.",
+        "evidence": []
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "unsupported",
+        "from": "verified",
+        "to": "assumption",
+        "reason": "The evidence does not show the invocation of the send method."
+      },
+      {
+        "claim_id": "3",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence states that the send method returns a Response object."
+      },
+      {
+        "claim_id": "4",
+        "stage": "semantic",
+        "verdict": "unsupported",
+        "from": "verified",
+        "to": "assumption",
+        "reason": "The evidence does not mention HTTPAdapter's send method."
+      }
+    ],
+    "tools_used": [
+      "get_symbol",
+      "search_code",
+      "git_history",
+      "get_callers",
+      "git_history",
+      "get_issue_or_pr"
+    ],
+    "seconds": 18.1
+  },
+  {
+    "category": "architecture_questions",
+    "id": 5,
+    "question": "How does HTTPBasicAuth build the Authorization header?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": "",
+    "claims": [
+      {
+        "text": "HTTPBasicAuth builds the Authorization header using the _basic_auth_str function.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/auth.py",
+            "start": 111,
+            "end": 113
+          }
+        ]
+      },
+      {
+        "text": "The Authorization header is set in the __call__ method of HTTPBasicAuth.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/auth.py",
+            "start": 111,
+            "end": 113
+          }
+        ]
+      },
+      {
+        "text": "The construction of the Authorization header occurs when the HTTPBasicAuth object is called with a prepared request.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence shows that the Authorization header is built using the _basic_auth_str function."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence shows the Authorization header is set in the __call__ method."
+      }
+    ],
+    "tools_used": [
+      "get_symbol",
+      "search_code",
+      "git_history",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "get_callers"
+    ],
+    "seconds": 13.6
+  },
+  {
+    "category": "architecture_questions",
+    "id": 6,
+    "question": "How does HTTPDigestAuth handle a 401 response?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": "",
+    "claims": [
+      {
+        "text": "The handle_401 method attempts authentication with digest when a 401 response is received.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/auth.py",
+            "start": 273,
+            "end": 319
+          }
+        ]
+      },
+      {
+        "text": "If the response status code is not between 400 and 500, it does not attempt authentication.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/auth.py",
+            "start": 273,
+            "end": 319
+          }
+        ]
+      },
+      {
+        "text": "There was an issue reported (#3772) about the digest auth handler not properly checking for a 401 status code before executing authentication.",
+        "label": "history_backed",
+        "note": null,
+        "evidence": [
+          {
+            "type": "issue",
+            "number": 3772
+          }
+        ]
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence explicitly states that the method tries digest-auth when a 401 response is received."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence states that if the response is not 4xx, it does not attempt authentication."
+      },
+      {
+        "claim_id": "3",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "history_backed",
+        "to": "history_backed",
+        "reason": "The evidence confirms the issue about the digest auth handler not checking for a 401 status code."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "get_callers",
+      "get_symbol"
+    ],
+    "seconds": 20.9
+  },
+  {
+    "category": "architecture_questions",
+    "id": 7,
+    "question": "What is CaseInsensitiveDict used for?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": null,
+    "claims": [
+      {
+        "text": "CaseInsensitiveDict is a case-insensitive dictionary-like object.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/structures.py",
+            "start": 20,
+            "end": 48
+          }
+        ]
+      },
+      {
+        "text": "CaseInsensitiveDict can be used for request headers to ensure key case insensitivity.",
+        "label": "assumption",
+        "note": "Not supported by cited evidence: The evidence does not mention request headers specifically.",
+        "evidence": []
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence explicitly describes CaseInsensitiveDict as a case-insensitive 'dict'-like object."
+      },
+      {
+        "claim_id": "4",
+        "stage": "semantic",
+        "verdict": "unsupported",
+        "from": "verified",
+        "to": "assumption",
+        "reason": "The evidence does not mention request headers specifically."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "get_callers"
+    ],
+    "seconds": 21.0
+  },
+  {
+    "category": "architecture_questions",
+    "id": 8,
+    "question": "How does requests store and merge cookies?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": "",
+    "claims": [
+      {
+        "text": "Cookies can be added to a 'CookieJar' from a dictionary or another 'CookieJar' using the 'merge_cookies' function.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/cookies.py",
+            "start": 604,
+            "end": 625
+          }
+        ]
+      },
+      {
+        "text": "The 'cookiejar_from_dict' function converts a dictionary of cookies into a 'CookieJar', allowing optional overwriting of existing cookies.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/cookies.py",
+            "start": 579,
+            "end": 601
+          }
+        ]
+      },
+      {
+        "text": "It is assumed that the merging of cookies does not create a new instance of 'CookieJar' but rather reuses the existing instance.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      },
+      {
+        "text": "Cookies are not persisted incorrectly in the session due to fixes made in response to previous issues.",
+        "label": "assumption",
+        "note": "Not supported by cited evidence: The evidence indicates that cookies are incorrectly persisted, contradicting the claim.",
+        "evidence": []
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "claim-2",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence confirms that cookies can be added to a 'CookieJar' from a dictionary or another 'CookieJar' using the 'merge_cookies' function."
+      },
+      {
+        "claim_id": "claim-3",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence clearly describes the function's purpose and its optional overwriting behavior."
+      },
+      {
+        "claim_id": "claim-5",
+        "stage": "semantic",
+        "verdict": "unsupported",
+        "from": "history_backed",
+        "to": "assumption",
+        "reason": "The evidence indicates that cookies are incorrectly persisted, contradicting the claim."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "git_history",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "search_code",
+      "git_history"
+    ],
+    "seconds": 19.1
+  },
+  {
+    "category": "architecture_questions",
+    "id": 9,
+    "question": "What does PreparedRequest do before a request is sent?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": true,
+    "note": "No evidence-backed claims were found. The claims shown are assumptions.",
+    "claims": [
+      {
+        "text": "The PreparedRequest is constructed from a Request object, including all relevant attributes for transmission.",
+        "label": "assumption",
+        "note": "Not supported by cited evidence: The evidence does not provide information about the construction of PreparedRequest from a Request object.",
+        "evidence": []
+      },
+      {
+        "text": "The PreparedRequest is sent through the send method of a network adapter, handling the actual communication.",
+        "label": "assumption",
+        "note": "Not supported by cited evidence: The evidence does not mention PreparedRequest or the send method.",
+        "evidence": []
+      },
+      {
+        "text": "The sending process can include hooks that allow pre- and post-processing of the request and response.",
+        "label": "assumption",
+        "note": "Not supported by cited evidence: The evidence does not mention hooks or pre- and post-processing.",
+        "evidence": []
+      },
+      {
+        "text": "After sending the PreparedRequest, the system receives and returns a Response object containing the server's reply.",
+        "label": "assumption",
+        "note": "Not supported by cited evidence: The evidence does not mention PreparedRequest or Response object.",
+        "evidence": []
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "unsupported",
+        "from": "history_backed",
+        "to": "assumption",
+        "reason": "The evidence does not provide information about the construction of PreparedRequest from a Request object."
+      },
+      {
+        "claim_id": "3",
+        "stage": "semantic",
+        "verdict": "unsupported",
+        "from": "history_backed",
+        "to": "assumption",
+        "reason": "The evidence does not mention PreparedRequest or the send method."
+      },
+      {
+        "claim_id": "4",
+        "stage": "semantic",
+        "verdict": "unsupported",
+        "from": "history_backed",
+        "to": "assumption",
+        "reason": "The evidence does not mention hooks or pre- and post-processing."
+      },
+      {
+        "claim_id": "5",
+        "stage": "semantic",
+        "verdict": "unsupported",
+        "from": "history_backed",
+        "to": "assumption",
+        "reason": "The evidence does not mention PreparedRequest or Response object."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "git_history",
+      "git_history",
+      "git_history"
+    ],
+    "seconds": 32.4
+  },
+  {
+    "category": "architecture_questions",
+    "id": 10,
+    "question": "What does the Response object provide after a request completes?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": "",
+    "claims": [
+      {
+        "text": "The Response object contains the server's response to an HTTP request.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/models.py",
+            "start": 732,
+            "end": 764
+          }
+        ]
+      },
+      {
+        "text": "It includes attributes such as status_code, headers, and cookies.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/models.py",
+            "start": 732,
+            "end": 764
+          }
+        ]
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence explicitly states that the Response object contains a server's response to an HTTP request."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence lists status_code, headers, and cookies as attributes of the Response class."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "get_issue_or_pr"
+    ],
+    "seconds": 12.5
+  },
+  {
+    "category": "architecture_questions",
+    "id": 11,
+    "question": "Which exception is the base class for requests errors?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": "",
+    "claims": [
+      {
+        "text": "The base class for requests errors is RequestException.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/exceptions.py",
+            "start": 20,
+            "end": 27
+          }
+        ]
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence defines RequestException as a class."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "get_symbol"
+    ],
+    "seconds": 8.5
+  },
+  {
+    "category": "architecture_questions",
+    "id": 12,
+    "question": "How does requests choose a proxy for a URL?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": null,
+    "claims": [
+      {
+        "text": "Requests selects a proxy based on the URL's scheme and hostname.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/utils.py",
+            "start": 885,
+            "end": 908
+          }
+        ]
+      },
+      {
+        "text": "The method select_proxy is called by various adapter methods during request preparations.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/adapters.py",
+            "start": 483,
+            "end": 597
+          }
+        ]
+      },
+      {
+        "text": "Requests allows proxies to be specified as a dictionary of schemes to proxy URLs.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/utils.py",
+            "start": 885,
+            "end": 908
+          }
+        ]
+      },
+      {
+        "text": "The exact mechanism of how proxies are prioritized is not fully documented, leading to some assumptions about behavior.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence describes selecting a proxy based on the URL's scheme and hostname."
+      },
+      {
+        "claim_id": "3",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence shows that select_proxy is called in the get_connection method."
+      },
+      {
+        "claim_id": "4",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence explicitly describes proxies as a dictionary of schemes to proxy URLs."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "get_callers",
+      "git_history"
+    ],
+    "seconds": 23.5
+  },
+  {
+    "category": "architecture_questions",
+    "id": 13,
+    "question": "How does requests determine a response's text encoding?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": "",
+    "claims": [
+      {
+        "text": "Response.encoding will be guessed using charset_normalizer or chardet if None.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/models.py",
+            "start": 1053,
+            "end": 1089
+          }
+        ]
+      },
+      {
+        "text": "The response's encoding is determined based solely on HTTP headers, following RFC 2616.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/models.py",
+            "start": 1053,
+            "end": 1089
+          }
+        ]
+      },
+      {
+        "text": "The apparent_encoding is provided by charset_normalizer or chardet libraries.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/models.py",
+            "start": 896,
+            "end": 904
+          }
+        ]
+      },
+      {
+        "text": "get_unicode_from_response tries charset from content-type to decode responses.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/utils.py",
+            "start": 633,
+            "end": 671
+          }
+        ]
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence explicitly states that encoding will be guessed using charset_normalizer or chardet if Response.encoding is None."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence states that the encoding is determined based solely on HTTP headers, following RFC 2616."
+      },
+      {
+        "claim_id": "3",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence explicitly states that apparent_encoding is provided by charset_normalizer or chardet libraries."
+      },
+      {
+        "claim_id": "4",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence explicitly states that it tries charset from content-type to decode responses."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "git_history",
+      "get_issue_or_pr",
+      "git_history"
+    ],
+    "seconds": 26.8
+  },
+  {
+    "category": "architecture_questions",
+    "id": 14,
+    "question": "How are response hooks dispatched?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": null,
+    "claims": [
+      {
+        "text": "The `dispatch_hook` function is responsible for dispatching hooks using a specified key, hooks dictionary, and hook data.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/hooks.py",
+            "start": 32,
+            "end": 48
+          }
+        ]
+      },
+      {
+        "text": "The `merge_hooks` function combines request and session hooks correctly, especially when either is empty.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/sessions.py",
+            "start": 108,
+            "end": 124
+          }
+        ]
+      },
+      {
+        "text": "The `Session.request` method includes a `hooks` parameter that allows hook inputs.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/sessions.py",
+            "start": 557,
+            "end": 653
+          }
+        ]
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence describes the `dispatch_hook` function's purpose and parameters, confirming it dispatches hooks using a specified key, hooks dictionary, and hook data."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence clearly shows how `merge_hooks` handles empty request and session hooks."
+      },
+      {
+        "claim_id": "3",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence explicitly mentions the 'hooks' parameter in the request method."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "git_history",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "get_issue_or_pr"
+    ],
+    "seconds": 17.6
+  },
+  {
+    "category": "architecture_questions",
+    "id": 15,
+    "question": "How does requests rewind a request body before resending it?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": null,
+    "claims": [
+      {
+        "text": "Requests rewinds a request body using the rewind_body function.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/utils.py",
+            "start": 1139,
+            "end": 1155
+          }
+        ]
+      },
+      {
+        "text": "The rewind_body function moves the file pointer to the recorded starting position for re-reading.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/utils.py",
+            "start": 1139,
+            "end": 1155
+          }
+        ]
+      },
+      {
+        "text": "An exception called UnrewindableBodyError is raised if rewinding the body fails.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/exceptions.py",
+            "start": 146,
+            "end": 147
+          }
+        ]
+      },
+      {
+        "text": "The body will be rewound so it can be read again on redirect.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence describes the rewind_body function that rewinds a request body."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence clearly states that the function moves the file pointer back to its recorded starting position."
+      },
+      {
+        "claim_id": "3",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence states that UnrewindableBodyError is raised when rewinding a body fails."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "get_issue_or_pr"
+    ],
+    "seconds": 21.2
+  },
+  {
+    "category": "architecture_questions",
+    "id": 16,
+    "question": "How does requests parse the Link header?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": "",
+    "claims": [
+      {
+        "text": "The Response.links property parses the Link header from the response if available.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/models.py",
+            "start": 1126,
+            "end": 1142
+          }
+        ]
+      },
+      {
+        "text": "The header is parsed using the parse_header_links function.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/utils.py",
+            "start": 965,
+            "end": 999
+          }
+        ]
+      },
+      {
+        "text": "The implementation allows accessing parsed links in a dictionary format.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      },
+      {
+        "text": "The actual parsing logic breaks down the Link header into individual components for easier access.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence describes the Response.links property parsing the Link header."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence describes the parse_header_links function which parses headers."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "get_callers"
+    ],
+    "seconds": 16.6
+  },
+  {
+    "category": "architecture_questions",
+    "id": 17,
+    "question": "How does the status_codes module map names to numeric codes?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": false,
+    "note": "",
+    "claims": [
+      {
+        "text": "The `_init` function in the `status_codes` module maps HTTP status names to their respective numeric codes by setting attributes on a `codes` object.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/status_codes.py",
+            "start": 109,
+            "end": 125
+          }
+        ]
+      },
+      {
+        "text": "Each status name is set as an attribute on the `codes` object for easy access.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      },
+      {
+        "text": "The mapping function ensures that names are available in both original and upper case.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence shows the `_init` function mapping HTTP status names to numeric codes by setting attributes on the `codes` object."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "get_symbol",
+      "search_code",
+      "get_callers",
+      "get_callers",
+      "git_history"
+    ],
+    "seconds": 13.3
+  },
+  {
+    "category": "why_questions",
+    "id": 1,
+    "question": "Why does super_len count encoded bytes for strings?",
+    "expected_answer": "Content-Length counted Unicode characters instead of bytes, so multi-byte strings (like emoji) got a wrong header.",
+    "error": null,
+    "not_found": true,
+    "note": "No evidence-backed claims were found. The claims shown are assumptions.",
+    "claims": [
+      {
+        "text": "No specific history was found explaining why super_len specifically counts encoded bytes for strings; this is an assumption.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      },
+      {
+        "text": "No documentation or additional methods were found explicitly detailing the behavior of super_len with encoded bytes; this is an assumption.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      }
+    ],
+    "downgrades": [],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "git_history",
+      "git_history",
+      "git_history",
+      "git_history"
+    ],
+    "seconds": 15.4
+  },
+  {
+    "category": "why_questions",
+    "id": 2,
+    "question": "Why does super_len handle partially read files?",
+    "expected_answer": "A POST could hang when the body was a StringIO already positioned at the end.",
+    "error": null,
+    "not_found": false,
+    "note": null,
+    "claims": [
+      {
+        "text": "The `super_len` function handles partially read files by checking for the `__len__` attribute.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/utils.py",
+            "start": 160,
+            "end": 228
+          }
+        ]
+      },
+      {
+        "text": "It catches `AttributeError` if the object doesn't support length, ensuring robustness.",
+        "label": "assumption",
+        "note": "Partially supported: Evidence mentions catching AttributeError but does not specify length support.",
+        "evidence": [
+          {
+            "type": "pr",
+            "number": 5239
+          }
+        ]
+      },
+      {
+        "text": "Recent enhancements count encoded bytes for strings, accommodating various types of I/O.",
+        "label": "assumption",
+        "note": "Partially supported: The evidence discusses counting encoded bytes for strings but does not confirm recent enhancements.",
+        "evidence": [
+          {
+            "type": "issue",
+            "number": 6586
+          }
+        ]
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence shows that the function checks for the 'tell' method to support partially read file-like objects."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "partial",
+        "from": "history_backed",
+        "to": "assumption",
+        "reason": "Evidence mentions catching AttributeError but does not specify length support."
+      },
+      {
+        "claim_id": "3",
+        "stage": "semantic",
+        "verdict": "partial",
+        "from": "history_backed",
+        "to": "assumption",
+        "reason": "The evidence discusses counting encoded bytes for strings but does not confirm recent enhancements."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history"
+    ],
+    "seconds": 17.5
+  },
+  {
+    "category": "why_questions",
+    "id": 3,
+    "question": "Why is the Authorization header stripped when the root URL changes?",
+    "expected_answer": "It was stripped only on a hostname change, so an https to http redirect could leak credentials. Now scheme, hostname and port are all checked.",
+    "error": null,
+    "not_found": false,
+    "note": "",
+    "claims": [
+      {
+        "text": "The Authorization header is stripped when redirecting to a different hostname.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/sessions.py",
+            "start": 154,
+            "end": 184
+          }
+        ]
+      },
+      {
+        "text": "The Authorization header is stripped if the scheme changes from https to http.",
+        "label": "assumption",
+        "note": "Not supported by cited evidence: The evidence states that the Authorization header is not stripped, contradicting the claim.",
+        "evidence": []
+      },
+      {
+        "text": "The header is stripped to avoid leaking credentials during redirects.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence states that the Authorization header is removed when redirecting to a different hostname."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "unsupported",
+        "from": "history_backed",
+        "to": "assumption",
+        "reason": "The evidence states that the Authorization header is not stripped, contradicting the claim."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "git_history",
+      "get_issue_or_pr",
+      "git_history",
+      "get_issue_or_pr"
+    ],
+    "seconds": 19.7
+  },
+  {
+    "category": "why_questions",
+    "id": 4,
+    "question": "Why are headers set to None not sent?",
+    "expected_answer": "Setting a default session header to None sent the text 'None' instead of removing the header.",
+    "error": null,
+    "not_found": true,
+    "note": "No evidence-backed claims were found. The claims shown are assumptions.",
+    "claims": [
+      {
+        "text": "Headers set to None do not get sent in a request, as shown in a test case.",
+        "label": "assumption",
+        "note": "Not supported by cited evidence: The evidence shows that setting headers to None sends 'None' as the value, contradicting the claim.",
+        "evidence": []
+      },
+      {
+        "text": "The function prepare_headers initializes headers only if they are provided, otherwise, it assigns an empty header dictionary.",
+        "label": "assumption",
+        "note": "Not supported by cited evidence: The evidence does not mention assigning an empty header dictionary.",
+        "evidence": []
+      },
+      {
+        "text": "It is necessary to delete the header entirely to prevent it from being sent.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "unsupported",
+        "from": "history_backed",
+        "to": "assumption",
+        "reason": "The evidence shows that setting headers to None sends 'None' as the value, contradicting the claim."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "unsupported",
+        "from": "verified",
+        "to": "assumption",
+        "reason": "The evidence does not mention assigning an empty header dictionary."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "git_history",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "git_history"
+    ],
+    "seconds": 14.8
+  },
+  {
+    "category": "why_questions",
+    "id": 5,
+    "question": "Why does requests respect no_proxy?",
+    "expected_answer": "A user's localhost requests went through the HTTP proxy and failed even though no_proxy was set.",
+    "error": null,
+    "not_found": false,
+    "note": "",
+    "claims": [
+      {
+        "text": "Requests determines if proxies should be bypassed using the `should_bypass_proxies` function.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/utils.py",
+            "start": 810,
+            "end": 870
+          }
+        ]
+      },
+      {
+        "text": "The function `resolve_proxies` considers `NO_PROXY` when resolving proxy settings.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/utils.py",
+            "start": 911,
+            "end": 939
+          }
+        ]
+      },
+      {
+        "text": "The `get_environ_proxies` function returns an empty dictionary if proxies should be bypassed.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/utils.py",
+            "start": 873,
+            "end": 882
+          }
+        ]
+      },
+      {
+        "text": "The `SessionRedirectMixin.rebuild_proxies` method strips proxy configurations for URLs covered by `NO_PROXY`.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/sessions.py",
+            "start": 334,
+            "end": 368
+          }
+        ]
+      },
+      {
+        "text": "Requests supports the use of `no_proxy` as specified in a commit from 2012.",
+        "label": "history_backed",
+        "note": null,
+        "evidence": [
+          {
+            "type": "commit",
+            "sha": "8da100f"
+          }
+        ]
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence describes the `should_bypass_proxies` function which determines if proxies should be bypassed."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence explicitly states that NO_PROXY is considered when resolving proxy configurations."
+      },
+      {
+        "claim_id": "3",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence states that an empty dictionary is returned if proxies should be bypassed."
+      },
+      {
+        "claim_id": "4",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence states that the method strips proxy configuration for URLs covered by NO_PROXY."
+      },
+      {
+        "claim_id": "5",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "history_backed",
+        "to": "history_backed",
+        "reason": "The evidence confirms that Requests respects the no_proxy environment variable."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "git_history",
+      "git_history",
+      "git_history"
+    ],
+    "seconds": 29.5
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 1,
+    "question": "Does requests support HTTP/2?",
+    "expected_answer": "Not found in this repository",
+    "error": null,
+    "not_found": true,
+    "note": "No evidence-backed claims were found. The claims shown are assumptions.",
+    "claims": [
+      {
+        "text": "However, specific HTTP/2 implementation details or explicit support in Requests are not documented in the available evidence.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      }
+    ],
+    "downgrades": [],
+    "tools_used": [
+      "search_code",
+      "git_history",
+      "get_issue_or_pr",
+      "search_code",
+      "get_callers",
+      "git_history"
+    ],
+    "seconds": 12.1
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 2,
+    "question": "Does requests support async/await?",
+    "expected_answer": "Not found in this repository",
+    "error": null,
+    "not_found": true,
+    "note": "No evidence-backed claims were found. The claims shown are assumptions.",
+    "claims": [
+      {
+        "text": "The Requests library does not support async/await natively.",
+        "label": "assumption",
+        "note": "Not supported by cited evidence: The evidence does not mention async/await support.",
+        "evidence": []
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "unsupported",
+        "from": "history_backed",
+        "to": "assumption",
+        "reason": "The evidence does not mention async/await support."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "search_code",
+      "get_callers",
+      "git_history",
+      "get_issue_or_pr"
+    ],
+    "seconds": 10.0
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 3,
+    "question": "Does requests support WebSocket?",
+    "expected_answer": "Not found in this repository",
+    "error": null,
+    "not_found": true,
+    "note": "I searched for WebSocket support, websocket imports, and related terms, but did not find any relevant functionality in the `requests` library.",
+    "claims": [],
+    "downgrades": [],
+    "tools_used": [
+      "search_code",
+      "search_code",
+      "search_code",
+      "search_code"
+    ],
+    "seconds": 7.2
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 4,
+    "question": "Does requests provide GraphQL support?",
+    "expected_answer": "Not found in this repository",
+    "error": null,
+    "not_found": true,
+    "note": "No evidence-backed claims were found. The claims shown are assumptions.",
+    "claims": [
+      {
+        "text": "The Requests library does not natively provide GraphQL support.",
+        "label": "assumption",
+        "note": "Not supported by cited evidence: The evidence does not mention GraphQL support.",
+        "evidence": []
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "claim-1",
+        "stage": "semantic",
+        "verdict": "unsupported",
+        "from": "history_backed",
+        "to": "assumption",
+        "reason": "The evidence does not mention GraphQL support."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "search_code",
+      "git_history",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "get_issue_or_pr"
+    ],
+    "seconds": 15.9
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 5,
+    "question": "Does requests support gRPC?",
+    "expected_answer": "Not found in this repository",
+    "error": null,
+    "not_found": true,
+    "note": "Searched for gRPC support in the requests repository, but did not find relevant information.",
+    "claims": [],
+    "downgrades": [],
+    "tools_used": [
+      "search_code"
+    ],
+    "seconds": 2.9
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 6,
+    "question": "Does requests have a built-in response cache?",
+    "expected_answer": "Not found in this repository",
+    "error": null,
+    "not_found": true,
+    "note": "I searched for any mention of a built-in response cache in the requests library.",
+    "claims": [],
+    "downgrades": [],
+    "tools_used": [
+      "search_code"
+    ],
+    "seconds": 2.6
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 7,
+    "question": "Does requests provide OAuth2 flows?",
+    "expected_answer": "Not found in this repository",
+    "error": null,
+    "not_found": true,
+    "note": "No evidence-backed claims were found. The claims shown are assumptions.",
+    "claims": [
+      {
+        "text": "Requests does not provide a built-in OAuth2 flow feature.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      }
+    ],
+    "downgrades": [],
+    "tools_used": [
+      "search_code",
+      "search_code",
+      "search_code"
+    ],
+    "seconds": 11.1
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 8,
+    "question": "Does requests support OpenTelemetry tracing?",
+    "expected_answer": "Not found in this repository",
+    "error": null,
+    "not_found": true,
+    "note": "I searched for 'OpenTelemetry tracing' and 'tracing' in the repository but found no relevant support.",
+    "claims": [
+      {
+        "text": "Requests does not appear to have explicit support documentation for OpenTelemetry tracing.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      },
+      {
+        "text": "There are no indications in the code or commit history that specifically mention OpenTelemetry integration.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      }
+    ],
+    "downgrades": [],
+    "tools_used": [
+      "search_code",
+      "search_code",
+      "git_history",
+      "get_issue_or_pr",
+      "get_issue_or_pr",
+      "get_issue_or_pr"
+    ],
+    "seconds": 10.5
+  }
+]
