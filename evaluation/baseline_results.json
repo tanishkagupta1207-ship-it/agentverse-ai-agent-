@@ -1,0 +1,422 @@
+[
+  {
+    "category": "architecture_questions",
+    "id": 1,
+    "question": "How does requests.get relate to requests.request?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/api.py:24-71",
+      "src/requests/models.py:378-406",
+      "src/requests/sessions.py:655-671",
+      "src/requests/api.py:74-87",
+      "src/requests/models.py:284-322"
+    ],
+    "baseline_answer": "The `requests.get` function is a convenience method that sends a GET request by calling the `request` function with the method set to \"get\". It passes the URL and any optional parameters or keyword arguments to the `request` function. Specifically, it uses the line `return request(\"get\", url, params=params, **kwargs)` to achieve this.\n\nSources:\n- [src/requests/api.py:74-87 get]\n- [src/requests/api.py:24-71 request]"
+  },
+  {
+    "category": "architecture_questions",
+    "id": 2,
+    "question": "How does a Session combine its own settings with the settings passed for one request?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/sessions.py:511-555",
+      "src/requests/sessions.py:76-105",
+      "src/requests/sessions.py:442-503",
+      "src/requests/sessions.py:395-441",
+      "src/requests/sessions.py:557-653"
+    ],
+    "baseline_answer": "A Session combines its own settings with the settings passed for one request using the `merge_setting` function. This function takes the request-specific settings and the session-specific settings, and merges them together. If a setting is a dictionary, they will be merged using the specified `dict_class`. If a setting is `None`, it will return the other setting. Additionally, it removes any keys that are set to `None` from the merged settings. \n\nThis process is evident in the `prepare_request` method where `merge_setting` is called to combine request headers and parameters with those of the session. \n\nSources:\n- [src/requests/sessions.py:511-555 Session.prepare_request]\n- [src/requests/sessions.py:76-105 merge_setting]"
+  },
+  {
+    "category": "architecture_questions",
+    "id": 3,
+    "question": "How does requests follow redirects?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/sessions.py:134-152",
+      "src/requests/sessions.py:186-307",
+      "src/requests/auth.py:268-271",
+      "src/requests/sessions.py:370-392",
+      "src/requests/models.py:876-881"
+    ],
+    "baseline_answer": "The `requests` library follows redirects using the `resolve_redirects` method in the `SessionRedirectMixin` class. This method receives a `Response` and a `PreparedRequest`, and it returns a generator of `Response` objects or `Requests`. It first retrieves the redirect target using the `get_redirect_target` method. If the response indicates a redirect (checked via the `is_redirect` property), it updates the request history and handles the redirection logic, including managing the request method based on the HTTP status codes of the response. The method also ensures that the maximum number of redirects is not exceeded and releases connections back into the pool as needed. \n\nKey excerpts include:\n- `resolve_redirects` method: [src/requests/sessions.py:186-307]\n- `get_redirect_target` method: [src/requests/sessions.py:134-152]\n- `is_redirect` property: [src/requests/models.py:876-881]"
+  },
+  {
+    "category": "architecture_questions",
+    "id": 4,
+    "question": "What does HTTPAdapter do when a request is sent?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/adapters.py:599-611",
+      "src/requests/adapters.py:512-553",
+      "src/requests/adapters.py:158-200",
+      "src/requests/adapters.py:455-510",
+      "src/requests/adapters.py:613-632"
+    ],
+    "baseline_answer": "Not found in this repository."
+  },
+  {
+    "category": "architecture_questions",
+    "id": 5,
+    "question": "How does HTTPBasicAuth build the Authorization header?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/auth.py:85-90",
+      "src/requests/auth.py:111-113",
+      "src/requests/adapters.py:613-632",
+      "src/requests/sessions.py:309-332",
+      "src/requests/models.py:565-574"
+    ],
+    "baseline_answer": "HTTPBasicAuth builds the Authorization header by calling the `_basic_auth_str` function with the username and password attributes. This is done in the `__call__` method, where it sets the \"Authorization\" header of the request object `r`. \n\nSource: [src/requests/auth.py:111-113]"
+  },
+  {
+    "category": "architecture_questions",
+    "id": 6,
+    "question": "How does HTTPDigestAuth handle a 401 response?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/auth.py:124-135",
+      "src/requests/auth.py:273-319",
+      "src/requests/auth.py:321-343",
+      "src/requests/auth.py:268-271",
+      "src/requests/auth.py:85-90"
+    ],
+    "baseline_answer": "HTTPDigestAuth handles a 401 response by checking if the response status code is in the 400 range. If it is, and if the \"www-authenticate\" header indicates that digest authentication is required, it increments the `num_401_calls` counter and parses the challenge from the header. It then prepares a new request with the appropriate digest authentication header and reuses the original connection. If the response is not in the 400 range, it simply returns the response without attempting authentication. \n\nThis process is implemented in the `handle_401` method. \n\nSources: [src/requests/auth.py:273-319]"
+  },
+  {
+    "category": "architecture_questions",
+    "id": 7,
+    "question": "What is CaseInsensitiveDict used for?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/structures.py:20-48",
+      "src/requests/structures.py:89-90",
+      "src/requests/structures.py:80-86",
+      "src/requests/utils.py:951-962",
+      "tests/test_requests.py:2331-2331"
+    ],
+    "baseline_answer": "CaseInsensitiveDict is used as a case-insensitive dictionary-like object that allows for querying and contains testing of keys in a case-insensitive manner while maintaining the case of the last key set. It is particularly useful for handling HTTP headers where the case of the header names may vary. [src/requests/structures.py:20-48]"
+  },
+  {
+    "category": "architecture_questions",
+    "id": 8,
+    "question": "How does requests store and merge cookies?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/cookies.py:604-625",
+      "src/requests/sessions.py:511-555",
+      "src/requests/cookies.py:191-210",
+      "src/requests/models.py:699-720",
+      "src/requests/cookies.py:423-452"
+    ],
+    "baseline_answer": "Requests uses the `RequestsCookieJar` class, which is a compatibility class that acts as a `http.cookiejar.CookieJar` but exposes a dictionary interface. This allows for easier manipulation of cookies while maintaining compatibility with external client code. \n\nWhen merging cookies, the `merge_cookies` function is utilized. It takes a `CookieJar` and either a dictionary or another `CookieJar` of cookies to merge into the provided `CookieJar`. If the provided cookies are in a dictionary format, they are converted into a `CookieJar` using the `cookiejar_from_dict` function. If they are already in a `CookieJar`, they are merged directly into the existing `CookieJar`.\n\nIn the `Session.prepare_request` method, cookies from the request are merged with session cookies using the `merge_cookies` function, ensuring that the final `PreparedRequest` has all relevant cookies combined.\n\nSources:\n- [src/requests/cookies.py:604-625 merge_cookies]\n- [src/requests/sessions.py:511-555 Session.prepare_request]\n- [src/requests/cookies.py:191-210 RequestsCookieJar]"
+  },
+  {
+    "category": "architecture_questions",
+    "id": 9,
+    "question": "What does PreparedRequest do before a request is sent?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/models.py:378-406",
+      "src/requests/models.py:360-375",
+      "src/requests/adapters.py:128-151",
+      "src/requests/adapters.py:634-748",
+      "src/requests/models.py:284-322"
+    ],
+    "baseline_answer": "PreparedRequest is constructed from a Request object and contains the exact bytes that will be sent to the server. It prepares the request for transmission by setting the method, URL, headers, files, data, json, params, auth, cookies, and hooks before it is sent. This is done through the `prepare` method of the Request class, which returns a PreparedRequest object ready for sending. \n\nSources: [src/requests/models.py:378-406 PreparedRequest], [src/requests/models.py:360-375 Request.prepare]"
+  },
+  {
+    "category": "architecture_questions",
+    "id": 10,
+    "question": "What does the Response object provide after a request completes?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/models.py:765-810",
+      "src/requests/adapters.py:365-401",
+      "src/requests/models.py:732-764",
+      "src/requests/sessions.py:557-653",
+      "src/requests/models.py:284-322"
+    ],
+    "baseline_answer": "The Response object provides the following after a request completes:\n\n- **status_code**: Integer Code of responded HTTP Status, e.g., 404 or 200.\n- **headers**: Case-insensitive Dictionary of Response Headers.\n- **url**: Final URL location of Response.\n- **encoding**: Encoding to decode with when accessing r.text.\n- **history**: A list of Response objects from the history of the Request.\n- **reason**: Textual reason of responded HTTP Status, e.g., \"Not Found\" or \"OK\".\n- **cookies**: A CookieJar of Cookies the server sent back.\n- **raw**: File-like object representation of response (for advanced usage).\n- **elapsed**: The amount of time elapsed between sending the request and receiving the response.\n- **request**: The PreparedRequest used to generate the response.\n- **connection**: The HTTPAdapter used for the request.\n\nSources: [src/requests/models.py:765-810 Response.__init__], [src/requests/models.py:732-764 Response]"
+  },
+  {
+    "category": "architecture_questions",
+    "id": 11,
+    "question": "Which exception is the base class for requests errors?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/exceptions.py:20-27",
+      "src/requests/exceptions.py:82-88",
+      "src/requests/exceptions.py:66-67",
+      "src/requests/exceptions.py:134-135",
+      "src/requests/exceptions.py:70-71"
+    ],
+    "baseline_answer": "The base class for requests errors is `RequestException`. [src/requests/exceptions.py:20-27]"
+  },
+  {
+    "category": "architecture_questions",
+    "id": 12,
+    "question": "How does requests choose a proxy for a URL?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/utils.py:885-908",
+      "src/requests/adapters.py:565-597",
+      "src/requests/adapters.py:613-632",
+      "src/requests/adapters.py:269-305",
+      "src/requests/utils.py:810-870"
+    ],
+    "baseline_answer": "Requests chooses a proxy for a URL by using the `select_proxy` function. This function takes the URL and a dictionary of proxies as input. It parses the URL to extract its scheme and hostname, then constructs a list of potential proxy keys based on the scheme and hostname. It checks these keys against the provided proxies dictionary to find a matching proxy. If a match is found, that proxy is returned; otherwise, it returns `None`. \n\nThe relevant code excerpt is:\n```python\ndef select_proxy(url: str, proxies: dict[str, str] | None) -> str | None:\n    ...\n    proxy_keys = [\n        urlparts.scheme + \"://\" + urlparts.hostname,\n        urlparts.scheme,\n        \"all://\" + urlparts.hostname,\n        \"all\",\n    ]\n    ...\n    return proxy\n```\n(Source: [src/requests/utils.py:885-908 select_proxy])"
+  },
+  {
+    "category": "architecture_questions",
+    "id": 13,
+    "question": "How does requests determine a response's text encoding?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/models.py:1053-1089",
+      "src/requests/models.py:765-810",
+      "src/requests/utils.py:633-671",
+      "src/requests/models.py:1091-1124",
+      "src/requests/models.py:896-904"
+    ],
+    "baseline_answer": "Requests determines a response's text encoding based on the following steps:\n\n1. It first tries to use the charset specified in the `Content-Type` header of the response.\n2. If the `Content-Type` header does not specify an encoding (i.e., `self.encoding` is `None`), it falls back to an auto-detected encoding using the `apparent_encoding` property, which utilizes libraries like `charset_normalizer` or `chardet`.\n3. If neither method provides a valid encoding, it defaults to using \"utf-8\".\n\nThis process is outlined in the `Response.text` property and the `Response.json` method. \n\nSources:\n- [src/requests/models.py:1053-1089 Response.text]\n- [src/requests/models.py:1091-1124 Response.json]\n- [src/requests/models.py:896-904 Response.apparent_encoding]"
+  },
+  {
+    "category": "architecture_questions",
+    "id": 14,
+    "question": "How are response hooks dispatched?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/hooks.py:32-48",
+      "src/requests/sessions.py:108-124",
+      "src/requests/models.py:254-256",
+      "src/requests/sessions.py:557-653",
+      "src/requests/models.py:722-729"
+    ],
+    "baseline_answer": "Response hooks are dispatched using the `dispatch_hook` function. This function takes a key, a dictionary of hooks, and the hook data (which is a `Response` object). It retrieves the list of hooks associated with the given key and calls each hook with the hook data and any additional keyword arguments. If a hook returns a non-None value, it updates the hook data with that value. Finally, it returns the modified hook data.\n\nSource: [src/requests/hooks.py:32-48]"
+  },
+  {
+    "category": "architecture_questions",
+    "id": 15,
+    "question": "How does requests rewind a request body before resending it?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/utils.py:1139-1155",
+      "src/requests/exceptions.py:146-147",
+      "src/requests/sessions.py:186-307",
+      "src/requests/auth.py:273-319",
+      "src/requests/models.py:378-406"
+    ],
+    "baseline_answer": "The requests library rewinds a request body before resending it by using the `rewind_body` function. This function checks if the request body has a `seek` method and if the `_body_position` attribute is an integer. If both conditions are met, it attempts to move the file pointer back to the recorded starting position using the `seek` method. If an error occurs during this process, it raises an `UnrewindableBodyError`. If the conditions are not met, it also raises an `UnrewindableBodyError`. \n\nThis is implemented in the `rewind_body` function as follows:\n\n```python\ndef rewind_body(prepared_request: PreparedRequest) -> None:\n    ...\n    body_seek = getattr(prepared_request.body, \"seek\", None)\n    if body_seek is not None and isinstance(\n        prepared_request._body_position,\n        integer_types,\n    ):\n        ...\n    else:\n        raise UnrewindableBodyError(\"Unable to rewind request body for redirect.\")\n```\n(Source: src/requests/utils.py:1139-1155)"
+  },
+  {
+    "category": "architecture_questions",
+    "id": 16,
+    "question": "How does requests parse the Link header?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/models.py:1126-1142",
+      "src/requests/utils.py:965-999",
+      "src/requests/cookies.py:60-78",
+      "src/requests/adapters.py:613-632",
+      "src/requests/models.py:565-574"
+    ],
+    "baseline_answer": "Requests parses the Link header using the `parse_header_links` function. This function takes a string value of the Link header, strips unnecessary characters, and splits the value into individual links. Each link is represented as a dictionary containing the URL and any associated parameters. The function handles cases where the header may not be formatted correctly and returns a list of parsed link headers.\n\nThe `links` property in the `Response` class retrieves the Link header from the response, calls `parse_header_links` to parse it, and constructs a dictionary of resolved links based on the parsed data.\n\nSources:\n- [src/requests/models.py:1126-1142]\n- [src/requests/utils.py:965-999]"
+  },
+  {
+    "category": "architecture_questions",
+    "id": 17,
+    "question": "How does the status_codes module map names to numeric codes?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/models.py:1144-1171",
+      "src/requests/models.py:150-180",
+      "src/requests/status_codes.py:109-125",
+      "src/requests/models.py:834-835",
+      "src/requests/models.py:847-855"
+    ],
+    "baseline_answer": "The `status_codes` module maps names to numeric codes by iterating over a dictionary `_codes`, where each code is associated with a list of titles. For each title, it sets an attribute on the `codes` object with the title as the name and the corresponding code as the value. Additionally, it creates uppercase versions of the titles as attributes. This is done in the `_init` function. \n\nSource: [src/requests/status_codes.py:109-125 _init]"
+  },
+  {
+    "category": "why_questions",
+    "id": 1,
+    "question": "Why does super_len count encoded bytes for strings?",
+    "expected_answer": "Content-Length counted Unicode characters instead of bytes, so multi-byte strings (like emoji) got a wrong header.",
+    "retrieved": [
+      "src/requests/utils.py:160-228",
+      "src/requests/_internal_utils.py:26-36",
+      "src/requests/utils.py:1008-1037",
+      "src/requests/models.py:150-180",
+      "src/requests/utils.py:522-544"
+    ],
+    "baseline_answer": "The `super_len` function counts encoded bytes for strings because urllib3 2.x+ treats all strings as UTF-8 instead of Latin-1 (iso-8859-1) like http.client. Therefore, if the input is a string, it is encoded to UTF-8 to determine its length accurately. This is indicated in the comment within the code:\n\n```python\n# urllib3 2.x+ treats all strings as utf-8 instead\n# of latin-1 (iso-8859-1) like http.client.\no = o.encode(\"utf-8\")\n```\n\nThis ensures that the length calculation reflects the actual byte size of the string when it is sent over the network. \n\n(Source: src/requests/utils.py:160-228)"
+  },
+  {
+    "category": "why_questions",
+    "id": 2,
+    "question": "Why does super_len handle partially read files?",
+    "expected_answer": "A POST could hang when the body was a StringIO already positioned at the end.",
+    "retrieved": [
+      "src/requests/utils.py:160-228",
+      "src/requests/utils.py:328-338",
+      "src/requests/_types.py:32-34",
+      "src/requests/models.py:914-977",
+      "tests/test_utils.py:66-70"
+    ],
+    "baseline_answer": "Not found in this repository."
+  },
+  {
+    "category": "why_questions",
+    "id": 3,
+    "question": "Why is the Authorization header stripped when the root URL changes?",
+    "expected_answer": "It was stripped only on a hostname change, so an https to http redirect could leak credentials. Now scheme, hostname and port are all checked.",
+    "retrieved": [
+      "src/requests/sessions.py:154-184",
+      "src/requests/sessions.py:309-332",
+      "src/requests/adapters.py:613-632",
+      "src/requests/cookies.py:60-78",
+      "src/requests/sessions.py:334-368"
+    ],
+    "baseline_answer": "The Authorization header is stripped when the root URL changes to avoid leaking credentials. This is handled in the `rebuild_auth` method, which checks if the `should_strip_auth` method returns `True` for the original and new URLs. If they are on different hosts, the method determines that the Authorization header should be removed. \n\nSource: [src/requests/sessions.py:309-332]"
+  },
+  {
+    "category": "why_questions",
+    "id": 4,
+    "question": "Why are headers set to None not sent?",
+    "expected_answer": "Setting a default session header to None sent the text 'None' instead of removing the header.",
+    "retrieved": [
+      "src/requests/models.py:654-668",
+      "src/requests/models.py:565-574",
+      "src/requests/utils.py:1087-1095",
+      "src/requests/utils.py:475-497",
+      "tests/test_requests.py:496-502"
+    ],
+    "baseline_answer": "Not found in this repository."
+  },
+  {
+    "category": "why_questions",
+    "id": 5,
+    "question": "Why does requests respect no_proxy?",
+    "expected_answer": "A user's localhost requests went through the HTTP proxy and failed even though no_proxy was set.",
+    "retrieved": [
+      "src/requests/utils.py:810-870",
+      "src/requests/utils.py:911-939",
+      "src/requests/utils.py:873-882",
+      "src/requests/sessions.py:334-368",
+      "src/requests/adapters.py:613-632"
+    ],
+    "baseline_answer": "Requests respects `no_proxy` to determine whether to bypass proxy configurations for specific URLs. If `no_proxy` is defined, it checks if the URL's hostname matches any entries in the `no_proxy` list. If a match is found, it indicates that the request should bypass the proxy settings. This behavior is implemented in the `should_bypass_proxies` function, which evaluates the presence of `no_proxy` and checks against the hostname of the URL. \n\nThis is evident in the following excerpt:\n- The function `should_bypass_proxies` checks if `no_proxy` is defined and matches the hostname of the URL to decide whether to bypass proxies. [src/requests/utils.py:810-870 should_bypass_proxies]"
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 1,
+    "question": "Does requests support HTTP/2?",
+    "expected_answer": "Not found in this repository",
+    "retrieved": [
+      "src/requests/adapters.py:599-611",
+      "src/requests/adapters.py:158-200",
+      "src/requests/api.py:24-71",
+      "src/requests/_types.py:27-28",
+      "src/requests/_types.py:37-38"
+    ],
+    "baseline_answer": "Not found in this repository."
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 2,
+    "question": "Does requests support async/await?",
+    "expected_answer": "Not found in this repository",
+    "retrieved": [
+      "src/requests/adapters.py:634-748",
+      "src/requests/_types.py:27-28",
+      "src/requests/adapters.py:128-151",
+      "src/requests/_types.py:37-38",
+      "src/requests/sessions.py:557-653"
+    ],
+    "baseline_answer": "Not found in this repository."
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 3,
+    "question": "Does requests support WebSocket?",
+    "expected_answer": "Not found in this repository",
+    "retrieved": [
+      "src/requests/_types.py:27-28",
+      "src/requests/_types.py:37-38",
+      "src/requests/utils.py:160-228",
+      "src/requests/models.py:378-406",
+      "src/requests/_types.py:32-34"
+    ],
+    "baseline_answer": "Not found in this repository."
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 4,
+    "question": "Does requests provide GraphQL support?",
+    "expected_answer": "Not found in this repository",
+    "retrieved": [
+      "src/requests/models.py:284-322",
+      "src/requests/adapters.py:634-748",
+      "src/requests/adapters.py:128-151",
+      "src/requests/api.py:24-71",
+      "src/requests/_types.py:27-28"
+    ],
+    "baseline_answer": "Not found in this repository."
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 5,
+    "question": "Does requests support gRPC?",
+    "expected_answer": "Not found in this repository",
+    "retrieved": [
+      "src/requests/models.py:378-406",
+      "src/requests/_types.py:27-28",
+      "src/requests/_types.py:37-38",
+      "src/requests/api.py:24-71",
+      "src/requests/utils.py:160-228"
+    ],
+    "baseline_answer": "Not found in this repository."
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 6,
+    "question": "Does requests have a built-in response cache?",
+    "expected_answer": "Not found in this repository",
+    "retrieved": [
+      "src/requests/models.py:732-764",
+      "src/requests/models.py:765-810",
+      "src/requests/sessions.py:186-307",
+      "src/requests/adapters.py:365-401",
+      "src/requests/sessions.py:134-152"
+    ],
+    "baseline_answer": "Not found in this repository."
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 7,
+    "question": "Does requests provide OAuth2 flows?",
+    "expected_answer": "Not found in this repository",
+    "retrieved": [
+      "src/requests/sessions.py:395-441",
+      "src/requests/models.py:284-322",
+      "src/requests/sessions.py:557-653",
+      "src/requests/auth.py:124-135",
+      "src/requests/models.py:576-652"
+    ],
+    "baseline_answer": "Not found in this repository."
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 8,
+    "question": "Does requests support OpenTelemetry tracing?",
+    "expected_answer": "Not found in this repository",
+    "retrieved": [
+      "src/requests/sessions.py:186-307",
+      "src/requests/_types.py:27-28",
+      "src/requests/auth.py:273-319",
+      "src/requests/utils.py:290-325",
+      "src/requests/cookies.py:135-150"
+    ],
+    "baseline_answer": "Not found in this repository."
+  }
+]

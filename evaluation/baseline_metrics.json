@@ -1,0 +1,10 @@
+{
+  "total_questions": 30,
+  "answerable_questions": 22,
+  "unanswerable_questions": 8,
+  "false_abstentions": 3,
+  "false_abstention_rate_percent": 13.6,
+  "correct_abstentions": 8,
+  "correct_abstention_rate_percent": 100.0,
+  "note": "These are abstention metrics only. Non-abstaining answers have not yet been judged for correctness."
+}

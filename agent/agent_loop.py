@@ -183,9 +183,24 @@ def _compact(name, r):
                              "start_line": x["start_line"], "end_line": x["end_line"],
                              "text": x["text"][:500]} for x in r.get("results", [])]}
     if name == "git_history":
-        return {"found": r.get("found"), "note": r.get("note"),
-                "timeline": r.get("timeline", [])[:10],
-                "evidence": r.get("evidence", [])[:20]}
+        timeline = r.get("timeline", [])
+        selected = timeline[:6] + [
+            item for item in timeline[6:] if item.get("linked")
+        ][:4]
+
+        evidence = []
+        for item in selected:
+            evidence.append({"type": "commit", "sha": item["sha"]})
+            for linked in item.get("linked", []):
+                kind = {True: "pr", False: "issue", None: "ref"}[linked.get("is_pr")]
+                evidence.append({"type": kind, "number": linked["number"]})
+
+        return {
+            "found": r.get("found"),
+            "note": r.get("note"),
+            "timeline": selected,
+            "evidence": evidence
+        }
     if name == "get_issue_or_pr" and r.get("body"):
         return {**r, "body": r["body"][:800]}
     if name == "list_issues":
@@ -312,6 +327,10 @@ def run_agent(question, client=None, tools=None, model=None, verify_kwargs=None,
                 else:
                     result = _run_tool(tools, name, args)
                     entry = {"tool": name, "args": args}
+                    try:
+                        entry["output"] = json.loads(result)
+                    except json.JSONDecodeError:
+                        entry["output"] = {"raw": result[:4000]}
                     if name == "propose_issue":
                         m = re.search(r'"proposal_id":\s*"(\w+)"', result)
                         if m:
