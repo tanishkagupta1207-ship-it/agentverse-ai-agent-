@@ -42,7 +42,7 @@ Raw results are in `evaluation/oracle_results_final.json`. The 40-claim hand-lab
 3. Get the repo and pin the evaluation commit:
    ```powershell
    git clone https://github.com/psf/requests repos/requests
-   git -C repos/requests checkout <<EVALUATION_COMMIT_HASH>>
+   git -C repos/requests checkout 3c7baaa05ab4aa49cc819ce3a819d260de19c157
    ```
 4. Build the index (commits first, because issues are fetched from commit references):
    ```powershell
@@ -59,7 +59,7 @@ Raw results are in `evaluation/oracle_results_final.json`. The 40-claim hand-lab
    ```
 6. Run the app:
    ```powershell
-   <<RUN_COMMAND, e.g. streamlit run app.py>>
+   streamlit run ui/app.py
    ```
 
 ## Known limitations
@@ -74,4 +74,4 @@ Raw results are in `evaluation/oracle_results_final.json`. The 40-claim hand-lab
 
 ## Team
 
-<<Member A (agent and verification), Member B (data layer), Member C (evaluation) - add names>>
+<<Diksha Jain (agent and verification), Tanishka Gupta (data layer),Manya Chopra (evaluation)>>
