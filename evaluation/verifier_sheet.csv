@@ -1,0 +1,903 @@
+id,question,claim,evidence,human_label (Y/P/N)
+1,How does requests.get relate to requests.request?,The requests.get function sends a GET request and calls requests.request with 'get'.,"[code src/requests/api.py:74-87]
+def get(
+    url: _t.UriType, params: _t.ParamsType = None, **kwargs: Unpack[_t.GetKwargs]
+) -> Response:
+    r""""""Sends a GET request.
+
+    :param url: URL for the new :class:`Request` object.
+    :param params: (optional) Dictionary, list of tuples or bytes to send
+        in the query string for the :class:`Request`.
+    :param \*\*kwargs: Optional arguments that ``request`` takes.
+    :return: :class:`Response <Response>` object
+    :rtype: requests.Response
+    """"""
+
+    return request(""get"", url, params=params, **kwargs)",Y
+2,How does requests choose a proxy for a URL?,Requests may bypass proxies for certain URLs based on the 'no_proxy' settings.,"[code src/requests/utils.py:810-870]
+def should_bypass_proxies(url: str, no_proxy: str | None) -> bool:
+    """"""
+    Returns whether we should bypass proxies or not.
+
+    :rtype: bool
+    """"""
+
+    # Prioritize lowercase environment variables over uppercase
+    # to keep a consistent behaviour with other http projects (curl, wget).
+    def get_proxy(key: str) -> str | None:
+        return os.environ.get(key) or os.environ.get(key.upper())
+
+    # First check whether no_proxy is defined. If it is, check that the URL
+    # we're getting isn't in the no_proxy list.
+    no_proxy_arg = no_proxy
+    if no_proxy is None:
+        no_proxy = get_proxy(""no_proxy"")
+    parsed = urlparse(url)
+    hostname = parsed.hostname
+
+    if hostname is None:
+        # URLs don't always have hostnames, e.g. file:/// urls.
+        return True
+
+    if no_proxy:
+        # We need to check whether we match here. We need to see if we match
+        # the end of the hostname, both with and without the port.
+        no_proxy_hosts = (host for host in no_proxy.replace("" "", """").split("","") if host)
+
+        if is_ipv4_address(hostname):
+            for proxy_ip in no_proxy_hosts:
+                if is_valid_cidr(proxy_ip):
+                    if address_in_network(hostname, proxy_ip):
+                        return True
+                elif hostname == proxy_ip:
+                    # If no_proxy ip was defined in plain IP notation instead of cidr notation &
+                    # matches the IP of the index
+                    return True
+        el",Y
+3,How does requests store and merge cookies?,The RequestsCookieJar class provides a cookie storage solution that behaves like a dictionary for compatibility.,"[code src/requests/cookies.py:191-210]
+class RequestsCookieJar(CookieJar, MutableMapping[str, str | None]):  # type: ignore[misc]
+    """"""Compatibility class; is a http.cookiejar.CookieJar, but exposes a dict
+    interface.
+
+    This is the CookieJar we create by default for requests and sessions that
+    don't specify one, since some clients may expect response.cookies and
+    session.cookies to support dict operations.
+
+    Requests does not use the dict interface internally; it's just for
+    compatibility with external client code. All requests code should work
+    out of the box with externally provided instances of ``CookieJar``, e.g.
+    ``LWPCookieJar`` and ``FileCookieJar``.
+
+    Unlike a regular CookieJar, this class is pickleable.
+
+    .. warning:: dictionary operations that are normally O(1) may be O(n).
+    """"""
+
+    _policy: CookiePolicy
+",Y
+4,How does requests choose a proxy for a URL?,Requests selects a proxy for a URL based on the scheme and hostname in the URL.,"[code src/requests/utils.py:885-908]
+def select_proxy(url: str, proxies: dict[str, str] | None) -> str | None:
+    """"""Select a proxy for the url, if applicable.
+
+    :param url: The url being for the request
+    :param proxies: A dictionary of schemes or schemes and hosts to proxy URLs
+    """"""
+    proxies = proxies or {}
+    urlparts = urlparse(url)
+    if urlparts.hostname is None:
+        return proxies.get(urlparts.scheme, proxies.get(""all""))
+
+    proxy_keys = [
+        urlparts.scheme + ""://"" + urlparts.hostname,
+        urlparts.scheme,
+        ""all://"" + urlparts.hostname,
+        ""all"",
+    ]
+    proxy = None
+    for proxy_key in proxy_keys:
+        if proxy_key in proxies:
+            proxy = proxies[proxy_key]
+            break
+
+    return proxy",Y
+5,Why does requests respect no_proxy?,Requests checks the 'no_proxy' settings to determine if it should bypass proxies for certain URLs.,"[code src/requests/utils.py:810-870]
+def should_bypass_proxies(url: str, no_proxy: str | None) -> bool:
+    """"""
+    Returns whether we should bypass proxies or not.
+
+    :rtype: bool
+    """"""
+
+    # Prioritize lowercase environment variables over uppercase
+    # to keep a consistent behaviour with other http projects (curl, wget).
+    def get_proxy(key: str) -> str | None:
+        return os.environ.get(key) or os.environ.get(key.upper())
+
+    # First check whether no_proxy is defined. If it is, check that the URL
+    # we're getting isn't in the no_proxy list.
+    no_proxy_arg = no_proxy
+    if no_proxy is None:
+        no_proxy = get_proxy(""no_proxy"")
+    parsed = urlparse(url)
+    hostname = parsed.hostname
+
+    if hostname is None:
+        # URLs don't always have hostnames, e.g. file:/// urls.
+        return True
+
+    if no_proxy:
+        # We need to check whether we match here. We need to see if we match
+        # the end of the hostname, both with and without the port.
+        no_proxy_hosts = (host for host in no_proxy.replace("" "", """").split("","") if host)
+
+        if is_ipv4_address(hostname):
+            for proxy_ip in no_proxy_hosts:
+                if is_valid_cidr(proxy_ip):
+                    if address_in_network(hostname, proxy_ip):
+                        return True
+                elif hostname == proxy_ip:
+                    # If no_proxy ip was defined in plain IP notation instead of cidr notation &
+                    # matches the IP of the index
+                    return True
+        el",Y
+6,How does HTTPBasicAuth build the Authorization header?,HTTPBasicAuth attaches HTTP Basic Authentication to requests.,"[code src/requests/auth.py:85-90]
+class HTTPBasicAuth(AuthBase):
+    """"""Attaches HTTP Basic Authentication to the given Request object.""""""
+
+    username: bytes | str
+    password: bytes | str
+",Y
+7,How does requests rewind a request body before resending it?,Requests rewinds the request body using the 'rewind_body' function in 'utils.py'.,"[code src/requests/utils.py:1139-1155]
+def rewind_body(prepared_request: PreparedRequest) -> None:
+    """"""Move file pointer back to its recorded starting position
+    so it can be read again on redirect.
+    """"""
+    body_seek = getattr(prepared_request.body, ""seek"", None)
+    if body_seek is not None and isinstance(
+        prepared_request._body_position,
+        integer_types,
+    ):
+        try:
+            body_seek(prepared_request._body_position)
+        except OSError:
+            raise UnrewindableBodyError(
+                ""An error occurred when rewinding request body for redirect.""
+            )
+    else:
+        raise UnrewindableBodyError(""Unable to rewind request body for redirect."")",Y
+8,How are response hooks dispatched?,"The 'build_response' method in 'HTTPAdapter' constructs responses from adapter interactions, potentially involving hooks.","[code src/requests/adapters.py:365-401]
+    def build_response(self, req: PreparedRequest, resp: Any) -> Response:
+        """"""Builds a :class:`Response <requests.Response>` object from a urllib3
+        response. This should not be called from user code, and is only exposed
+        for use when subclassing the
+        :class:`HTTPAdapter <requests.adapters.HTTPAdapter>`
+
+        :param req: The :class:`PreparedRequest <PreparedRequest>` used to generate the response.
+        :param resp: The urllib3 response object.
+        :rtype: requests.Response
+        """"""
+        assert _is_prepared(req)
+        response = Response()
+
+        # Fallback to None if there's no status_code, for whatever reason.
+        response.status_code = getattr(resp, ""status"", None)  # type: ignore[assignment]
+
+        # Make headers case-insensitive.
+        response.headers = CaseInsensitiveDict(getattr(resp, ""headers"", {}))
+
+        # Set encoding.
+        response.encoding = get_encoding_from_headers(response.headers)
+        response.raw = resp
+        response.reason = response.raw.reason
+
+        if isinstance(req.url, bytes):
+            response.url = req.url.decode(""utf-8"")
+        else:
+            response.url = req.url
+
+        # Add new cookies from the server.
+        extract_cookies_to_jar(response.cookies, req, resp)
+
+        # Give the Response some context.
+        response.request = req
+        response.connection = self
+
+        return response",P
+9,How does requests choose a proxy for a URL?,"The handling of proxies is part of the HTTPAdapter, which manages making requests through a proxy.","[commit f97e787]
+f97e7872 Factor out HTTPAdapter.proxy_manager_for for #2048
+
+[issue #2048]
+(2048, ""add equivalent to adapter 'init_poolmanager' method for proxy-based connections"", ""I'm trying to make a HTTPAdapter which injects `source_address` - and after doing my own found https://github.com/kennethreitz/requests/issues/2008#issuecomment-40793099 which it is virtually identical to.\n\nHowever this fails when proxy configuration is in use as `self.poolmanager` is not used.  I suspect overriding `get_connection` is required to accomplish this now; it would be nice if https://github.com/kennethreitz/requests/blob/59c8d81/requests/adapters.py#L210-L215 could become another method similar to `init_poolmanager`, so proxy-based connections could be more easily 'adapted'.\n\nHappy to attempt a PR if this idea has merit / is considered 'in-scope' :-)\n"", 'closed', '', '2014-05-17T20:40:02Z', '2021-09-08T23:10:54Z', 0)",Y
+10,Why is the Authorization header stripped when the root URL changes?,The Authorization header is stripped if the hostname changes during a redirect to prevent credential exposure.,"[code src/requests/sessions.py:154-184]
+    def should_strip_auth(self, old_url: str, new_url: str) -> bool:
+        """"""Decide whether Authorization header should be removed when redirecting""""""
+        old_parsed = urlparse(old_url)
+        new_parsed = urlparse(new_url)
+        if old_parsed.hostname != new_parsed.hostname:
+            return True
+        # Special case: allow http -> https redirect when using the standard
+        # ports. This isn't specified by RFC 7235, but is kept to avoid
+        # breaking backwards compatibility with older versions of requests
+        # that allowed any redirects on the same host.
+        if (
+            old_parsed.scheme == ""http""
+            and old_parsed.port in (80, None)
+            and new_parsed.scheme == ""https""
+            and new_parsed.port in (443, None)
+        ):
+            return False
+
+        # Handle default port usage corresponding to scheme.
+        changed_port = old_parsed.port != new_parsed.port
+        changed_scheme = old_parsed.scheme != new_parsed.scheme
+        default_port = (DEFAULT_PORTS.get(old_parsed.scheme, None), None)
+        if (
+            not changed_scheme
+            and old_parsed.port in default_port
+            and new_parsed.port in default_port
+        ):
+            return False
+
+        # Standard case: root URI must match
+        return changed_port or changed_scheme",P
+11,What does the Response object provide after a request completes?,It provides access to cookies through the cookies attribute.,"[code src/requests/models.py:732-764]
+class Response:
+    """"""The :class:`Response <Response>` object, which contains a
+    server's response to an HTTP request.
+    """"""
+
+    _content: bytes | Literal[False] | None
+    _content_consumed: bool
+    _next: PreparedRequest | None
+    status_code: int
+    headers: CaseInsensitiveDict[str]
+    raw: Any
+    url: str
+    encoding: str | None
+    history: list[Response]
+    reason: str
+    cookies: RequestsCookieJar
+    elapsed: datetime.timedelta
+    request: PreparedRequest
+    connection: HTTPAdapter
+
+    __attrs__: list[str] = [
+        ""_content"",
+        ""status_code"",
+        ""headers"",
+        ""url"",
+        ""history"",
+        ""encoding"",
+        ""reason"",
+        ""cookies"",
+        ""elapsed"",
+        ""request"",
+    ]
+",Y
+12,How does the status_codes module map names to numeric codes?,The method _init sets attributes on the codes object for each title in _codes.,"[code src/requests/status_codes.py:109-125]
+def _init():
+    for code, titles in _codes.items():
+        for title in titles:
+            setattr(codes, title, code)
+            if not title.startswith((""\\"", ""/"")):
+                setattr(codes, title.upper(), code)
+
+    def doc(code: int) -> str:
+        names = "", "".join(f""``{n}``"" for n in _codes[code])
+        return ""* %d: %s"" % (code, names)
+
+    global __doc__
+    __doc__ = (
+        __doc__ + ""\n"" + ""\n"".join(doc(code) for code in sorted(_codes))
+        if __doc__ is not None
+        else None
+    )",Y
+13,What does PreparedRequest do before a request is sent?,"Before a request is sent, the `prepare` method creates a `PreparedRequest` instance with various request parameters.","[code src/requests/models.py:360-375]
+    def prepare(self) -> PreparedRequest:
+        """"""Constructs a :class:`PreparedRequest <PreparedRequest>` for transmission and returns it.""""""
+        p = PreparedRequest()
+        p.prepare(
+            method=self.method,
+            url=self.url,
+            headers=self.headers,
+            files=self.files,
+            data=self.data,
+            json=self.json,
+            params=self.params,
+            auth=self.auth,
+            cookies=self.cookies,
+            hooks=self.hooks,
+        )
+        return p",Y
+14,Why does requests respect no_proxy?,"If 'no_proxy' is defined and matches the URL, the function resolves to use a direct connection.","[code src/requests/utils.py:911-939]
+def resolve_proxies(
+    request: Request | PreparedRequest,
+    proxies: dict[str, str] | None,
+    trust_env: bool = True,
+) -> dict[str, str]:
+    """"""This method takes proxy information from a request and configuration
+    input to resolve a mapping of target proxies. This will consider settings
+    such as NO_PROXY to strip proxy configurations.
+
+    :param request: Request or PreparedRequest
+    :param proxies: A dictionary of schemes or schemes and hosts to proxy URLs
+    :param trust_env: Boolean declaring whether to trust environment configs
+
+    :rtype: dict
+    """"""
+    proxies = proxies if proxies is not None else {}
+    url = cast(str, request.url)
+    scheme = urlparse(url).scheme
+    no_proxy = proxies.get(""no_proxy"")
+    new_proxies = proxies.copy()
+
+    if trust_env and not should_bypass_proxies(url, no_proxy=no_proxy):
+        environ_proxies = get_environ_proxies(url, no_proxy=no_proxy)
+
+        proxy = environ_proxies.get(scheme, environ_proxies.get(""all""))
+
+        if proxy:
+            new_proxies.setdefault(scheme, proxy)
+    return new_proxies",Y
+15,How does HTTPDigestAuth handle a 401 response?,HTTPDigestAuth handles 401 responses by executing the digest authentication process if the response status code is 401.,"[code src/requests/auth.py:273-319]
+    def handle_401(self, r: Response, **kwargs: Any) -> Response:
+        """"""
+        Takes the given response and tries digest-auth, if needed.
+
+        :rtype: requests.Response
+        """"""
+
+        # If response is not 4xx, do not auth
+        # See https://github.com/psf/requests/issues/3772
+        if not 400 <= r.status_code < 500:
+            self._thread_local.num_401_calls = 1
+            return r
+
+        if self._thread_local.pos is not None:
+            # Rewind the file position indicator of the body to where
+            # it was to resend the request.
+            if (seek := getattr(r.request.body, ""seek"", None)) is not None:
+                seek(self._thread_local.pos)
+        s_auth = r.headers.get(""www-authenticate"", """")
+
+        if ""digest"" in s_auth.lower() and self._thread_local.num_401_calls < 2:
+            self._thread_local.num_401_calls += 1
+            pat = re.compile(r""digest "", flags=re.IGNORECASE)
+            self._thread_local.chal = parse_dict_header(pat.sub("""", s_auth, count=1))
+
+            # Consume content and release the original connection
+            # to allow our new request to reuse the same one.
+            r.content
+            r.close()
+            prep = r.request.copy()
+            cookie_jar = cast(""CookieJar"", prep._cookies)
+            extract_cookies_to_jar(cookie_jar, r.request, r.raw)
+            prep.prepare_cookies(cookie_jar)
+
+            _digest_auth = self.build_digest_header(
+                cast(str, prep.method), ca",P
+16,What does HTTPAdapter do when a request is sent?,The send method sends a PreparedRequest object and returns a Response object.,"[code src/requests/adapters.py:128-151]
+    def send(
+        self,
+        request: PreparedRequest,
+        stream: bool = False,
+        timeout: _t.TimeoutType = None,
+        verify: _t.VerifyType = True,
+        cert: _t.CertType = None,
+        proxies: dict[str, str] | None = None,
+    ) -> Response:
+        """"""Sends PreparedRequest object. Returns Response object.
+
+        :param request: The :class:`PreparedRequest <PreparedRequest>` being sent.
+        :param stream: (optional) Whether to stream the request content.
+        :param timeout: (optional) How long to wait for the server to send
+            data before giving up, as a float, or a :ref:`(connect timeout,
+            read timeout) <timeouts>` tuple.
+        :type timeout: float or tuple
+        :param verify: (optional) Either a boolean, in which case it controls whether we verify
+            the server's TLS certificate, or a string, in which case it must be a path
+            to a CA bundle to use
+        :param cert: (optional) Any user-provided SSL certificate to be trusted.
+        :param proxies: (optional) The proxies dictionary to apply to the request.
+        """"""
+        raise NotImplementedError",Y
+17,How does the status_codes module map names to numeric codes?,The status_codes module uses a dictionary called _codes to map names to numeric codes.,"[code src/requests/status_codes.py:109-125]
+def _init():
+    for code, titles in _codes.items():
+        for title in titles:
+            setattr(codes, title, code)
+            if not title.startswith((""\\"", ""/"")):
+                setattr(codes, title.upper(), code)
+
+    def doc(code: int) -> str:
+        names = "", "".join(f""``{n}``"" for n in _codes[code])
+        return ""* %d: %s"" % (code, names)
+
+    global __doc__
+    __doc__ = (
+        __doc__ + ""\n"" + ""\n"".join(doc(code) for code in sorted(_codes))
+        if __doc__ is not None
+        else None
+    )",Y
+18,What does PreparedRequest do before a request is sent?,"If headers are missing, it can lead to errors such as TypeError during body preparation without handling the content length correctly.","[issue #5504]
+(5504, 'Preparing a request body without headers throws a TypeError', 'I have a usecase where I need to generate the body of a `PreparedRequest` without anything else known about the request. If I run `PreparedRequest.prepare_body` without any headers, it fails, citing the headers are `None`. It seems like `prepare_body` is attempting to set the `Content-Length` header. It likely shouldn\'t, if there are no headers. One possible solution is to create the `headers` object as needed. It would also probably work to skip this step when headers aren\'t present, and then when `prepare_headers` is called, analyze the `body` to insert a content length, using `prepare_content_length`. \r\n\r\n## Expected Result\r\n\r\nI should be able to generate the body of a request on its own, without preparing headers. \r\n\r\n## Actual Result\r\n\r\nWhen running the below snippet, I get\r\n```\r\n$ python3 main.py\r\nTraceback (most recent call last):\r\n  File ""main.py"", line 5, in <module>\r\n    req.pre",Y
+19,What is CaseInsensitiveDict used for?,It implements methods of MutableMapping and has a method called lower_items.,"[code src/requests/structures.py:20-48]
+class CaseInsensitiveDict(MutableMapping[str, _VT], Generic[_VT]):
+    """"""A case-insensitive ``dict``-like object.
+
+    Implements all methods and operations of
+    ``MutableMapping`` as well as dict's ``copy``. Also
+    provides ``lower_items``.
+
+    All keys are expected to be strings. The structure remembers the
+    case of the last key to be set, and ``iter(instance)``,
+    ``keys()``, ``items()``, ``iterkeys()``, and ``iteritems()``
+    will contain case-sensitive keys. However, querying and contains
+    testing is case insensitive::
+
+        cid = CaseInsensitiveDict()
+        cid['Accept'] = 'application/json'
+        cid['aCCEPT'] == 'application/json'  # True
+        list(cid) == ['Accept']  # True
+
+    For example, ``headers['content-encoding']`` will return the
+    value of a ``'Content-Encoding'`` response header, regardless
+    of how the header name was originally stored.
+
+    If the constructor, ``.update``, or equality comparison
+    operations are given keys that have equal ``.lower()``s, the
+    behavior is undefined.
+    """"""
+
+    _store: OrderedDict[str, tuple[str, _VT]]
+",Y
+20,What is CaseInsensitiveDict used for?,CaseInsensitiveDict is a case-insensitive dictionary-like object.,"[code src/requests/structures.py:20-48]
+class CaseInsensitiveDict(MutableMapping[str, _VT], Generic[_VT]):
+    """"""A case-insensitive ``dict``-like object.
+
+    Implements all methods and operations of
+    ``MutableMapping`` as well as dict's ``copy``. Also
+    provides ``lower_items``.
+
+    All keys are expected to be strings. The structure remembers the
+    case of the last key to be set, and ``iter(instance)``,
+    ``keys()``, ``items()``, ``iterkeys()``, and ``iteritems()``
+    will contain case-sensitive keys. However, querying and contains
+    testing is case insensitive::
+
+        cid = CaseInsensitiveDict()
+        cid['Accept'] = 'application/json'
+        cid['aCCEPT'] == 'application/json'  # True
+        list(cid) == ['Accept']  # True
+
+    For example, ``headers['content-encoding']`` will return the
+    value of a ``'Content-Encoding'`` response header, regardless
+    of how the header name was originally stored.
+
+    If the constructor, ``.update``, or equality comparison
+    operations are given keys that have equal ``.lower()``s, the
+    behavior is undefined.
+    """"""
+
+    _store: OrderedDict[str, tuple[str, _VT]]
+",Y
+21,Why are headers set to None not sent?,"A request cannot forcefully include headers with None values, as per user feedback.","[issue #1159]
+(1159, 'Feature: ability to force / remove any header to a request', 'Hi,\nI use requests more and more to test the behavior of my app that runs on Nginx.\n\nI was also planning into using requests to test the behavior when using incorrect HTTP headers, to assert that Nginx does the right thing.\n\nUnfortunately it\'s impossible to specify Content-Length: \'\' (I would expect Content-Length: \\r\\n), or Content-Length: None (or False) (the header shouldn\'t be in the request at all)\nWhen using the POST interface.\n\nMaybe there is a non obvious way to do that with requests, which I haven\'t found in the doc ?\n\nFor now I will probably end up using a raw socket connection, but it\'s too bad it\'s not possible to use requests for those ""expected failure"" tests.\n', 'closed', '', '2013-02-01T01:02:45Z', '2021-09-09T05:00:38Z', 0)",P
+22,What does HTTPAdapter do when a request is sent?,It implements the transport adapter interface for HTTP and HTTPS URLs.,"[code src/requests/adapters.py:158-200]
+class HTTPAdapter(BaseAdapter):
+    """"""The built-in HTTP Adapter for urllib3.
+
+    Provides a general-case interface for Requests sessions to contact HTTP and
+    HTTPS urls by implementing the Transport Adapter interface. This class will
+    usually be created by the :class:`Session <Session>` class under the
+    covers.
+
+    :param pool_connections: The number of urllib3 connection pools to cache.
+    :param pool_maxsize: The maximum number of connections to save in the pool.
+    :param max_retries: The maximum number of retries each connection
+        should attempt. Note, this applies only to failed DNS lookups, socket
+        connections and connection timeouts, never to requests where data has
+        made it to the server. By default, Requests does not retry failed
+        connections. If you need granular control over the conditions under
+        which we retry a request, import urllib3's ``Retry`` class and pass
+        that instead.
+    :param pool_block: Whether the connection pool should block for connections.
+
+    Usage::
+
+      >>> import requests
+      >>> s = requests.Session()
+      >>> a = requests.adapters.HTTPAdapter(max_retries=3)
+      >>> s.mount('http://', a)
+    """"""
+
+    __attrs__: list[str] = [
+        ""max_retries"",
+        ""config"",
+        ""_pool_connections"",
+        ""_pool_maxsize"",
+        ""_pool_block"",
+    ]
+
+    max_retries: Retry
+    config: dict[str, Any]
+    proxy_manager: dict[str, Any]
+    _pool_connections: int
+    _pool_maxsize: int
+ ",Y
+23,How does requests determine a response's text encoding?,A PR fixed issues with responses including a UTF-8 BOM by using utf-8-sig encoding when required.,"[pr #4976]
+(4976, 'Fix for response with UTF-8 BOM', 'As per discussion in the PR [Azure/msrest-for-python/#145](https://github.com/Azure/msrest-for-python/pull/145), there some issues with server responses (specially from Microsoft) that have BOM in it. You can see errors in the tests from my branch [here](https://github.com/eduardomourar/requests/runs/61195184) reproducing the same behavior when trying to parse both text and JSON.\r\n\r\nThis has been fixed by forcing encoding to `utf-8-sig` when HTTP header has signalized `utf-8` or leave to _chardet_ when no encoding has been identified. That way the parsing works as expected and no errors are thrown.', 'closed', '', '2019-02-09T21:30:47Z', '2021-08-29T00:07:10Z', 1)",Y
+24,Does requests support async/await?,"Recent pull requests focused on fixing types and documentation, not on adding async features.","[pr #7431]
+(7431, 'Fix mutability issues with headers input types', ""We already got a helpful email, lack of header mutability in the typing contract is creating friction for some code bases. I think we'd started to go down this route but it got lost in the cleanup. I'm going to stage this as a known issue for a 2.34.1 but we'll likely wait a day or two before cutting another release to see what other feedback we missed."", 'closed', '', '2026-05-11T20:37:26Z', '2026-07-28T00:06:37Z', 1)
+
+[pr #7425]
+(7425, 'sessions: fix hooks type', 'The `hook` keyword in `Session.request()` should be of type `HooksInputType | None`, not `HooksType`.\r\n\r\nThis is already correctly defined in `models.Request.__init__()`:\r\n- https://github.com/psf/requests/blob/dc9dbdfb3434c6e58d48fd102f93e5342308817e/src/requests/models.py#L283-L333\r\n\r\nBut `sessions.Session.request()` and the associated `_types.BaseRequestKwargs` are wrong:\r\n- https://github.com/psf/requests/blob/dc9dbdfb3434c6e58d48fd102f93e5342308817e/src/requests/sessions.py#L557-L618\r\n- https://github.com/psf/requests/blob/dc9dbdfb3434c6e58d48fd102f93e5342308817e/src/requests/_types.py#L145-L156', 'closed', '', '2026-05-11T14:54:28Z', '2026-05-11T16:15:30Z', 1)
+
+[pr #7272]
+(7272, 'Add inline types to Requests', '# Add inline type annotations\r\n\r\n> [!IMPORTANT]\r\n> We want feedback from people who actively maintain projects that depend on Requests or use it heavily. Please share your experience testing this against your code **in the linked issue**.\r\n>\r\n>Comments that are clearly AI-generated will be hidden or removed. This is a library written ""for Humans"". The conversation is between maintainers and users, not a prompt.\r\n\r\n## Overview\r\n\r\nThis PR adds type annotations throughout Requests to codify the type contract alongside the code. This is a path for what inline typing in Requests _could_ look like. The goals are to establish what APIs are intended to support, make more reasoned decisions about code changes, and make using Requests in a modern development environment easier.\r\n\r\nThe package passes strict type checking with pyright, with the caveat that a few decisions on internals have been deferred for discussion by the maintainers
+
+[pr #6994]
+(6994, 'docs: clarify timeout parameter uses seconds in Session.request', ""- Updated Session.request() docstring to match requests.request()\r\n- Changed 'How long to wait' to 'How many seconds to wait'\r\n- Fixes inconsistency in timeout documentation\r\n\r\nFixes #6813"", 'closed', '', '2025-07-18T01:14:36Z', '2026-08-26T00:05:06Z', 1)",P
+25,Why does requests respect no_proxy?,The 'resolve_proxies' method considers 'NO_PROXY' when mapping proxies to requests.,"[code src/requests/utils.py:911-939]
+def resolve_proxies(
+    request: Request | PreparedRequest,
+    proxies: dict[str, str] | None,
+    trust_env: bool = True,
+) -> dict[str, str]:
+    """"""This method takes proxy information from a request and configuration
+    input to resolve a mapping of target proxies. This will consider settings
+    such as NO_PROXY to strip proxy configurations.
+
+    :param request: Request or PreparedRequest
+    :param proxies: A dictionary of schemes or schemes and hosts to proxy URLs
+    :param trust_env: Boolean declaring whether to trust environment configs
+
+    :rtype: dict
+    """"""
+    proxies = proxies if proxies is not None else {}
+    url = cast(str, request.url)
+    scheme = urlparse(url).scheme
+    no_proxy = proxies.get(""no_proxy"")
+    new_proxies = proxies.copy()
+
+    if trust_env and not should_bypass_proxies(url, no_proxy=no_proxy):
+        environ_proxies = get_environ_proxies(url, no_proxy=no_proxy)
+
+        proxy = environ_proxies.get(scheme, environ_proxies.get(""all""))
+
+        if proxy:
+            new_proxies.setdefault(scheme, proxy)
+    return new_proxies",Y
+26,How does requests determine a response's text encoding?,"Response.apparent_encoding is provided by charset_normalizer or chardet libraries, when available.","[code src/requests/models.py:896-904]
+    @property
+    def apparent_encoding(self) -> str | None:
+        """"""The apparent encoding, provided by the charset_normalizer or chardet libraries.""""""
+        if chardet is not None:
+            return chardet.detect(self.content)[""encoding""]
+        else:
+            # If no character detection library is available, we'll fall back
+            # to a standard Python utf-8 str.
+            return ""utf-8""",Y
+27,How does requests store and merge cookies?,PreparedRequest has a function to prepare HTTP cookie data and can only execute once for the life of its object.,"[code src/requests/models.py:699-720]
+    def prepare_cookies(
+        self, cookies: RequestsCookieJar | CookieJar | dict[str, str] | None
+    ) -> None:
+        """"""Prepares the given HTTP cookie data.
+
+        This function eventually generates a ``Cookie`` header from the
+        given cookies using cookielib. Due to cookielib's design, the header
+        will not be regenerated if it already exists, meaning this function
+        can only be called once for the life of the
+        :class:`PreparedRequest <PreparedRequest>` object. Any subsequent calls
+        to ``prepare_cookies`` will have no actual effect, unless the ""Cookie""
+        header is removed beforehand.
+        """"""
+        if isinstance(cookies, cookielib.CookieJar):
+            self._cookies = cookies
+        else:
+            self._cookies = cookiejar_from_dict(cookies)
+
+        cookies_jar = cast(""CookieJar"", self._cookies)
+        cookie_header = get_cookie_header(cookies_jar, self)
+        if cookie_header is not None:
+            self.headers[""Cookie""] = cookie_header",Y
+28,How does requests choose a proxy for a URL?,The 'select_proxy' function returns a proxy based on the provided proxies dictionary.,"[code src/requests/utils.py:885-908]
+def select_proxy(url: str, proxies: dict[str, str] | None) -> str | None:
+    """"""Select a proxy for the url, if applicable.
+
+    :param url: The url being for the request
+    :param proxies: A dictionary of schemes or schemes and hosts to proxy URLs
+    """"""
+    proxies = proxies or {}
+    urlparts = urlparse(url)
+    if urlparts.hostname is None:
+        return proxies.get(urlparts.scheme, proxies.get(""all""))
+
+    proxy_keys = [
+        urlparts.scheme + ""://"" + urlparts.hostname,
+        urlparts.scheme,
+        ""all://"" + urlparts.hostname,
+        ""all"",
+    ]
+    proxy = None
+    for proxy_key in proxy_keys:
+        if proxy_key in proxies:
+            proxy = proxies[proxy_key]
+            break
+
+    return proxy",Y
+29,Which exception is the base class for requests errors?,The base class for requests errors is RequestException.,"[code src/requests/exceptions.py:20-27]
+class RequestException(IOError):
+    """"""There was an ambiguous exception that occurred while handling your
+    request.
+    """"""
+
+    response: Response | None
+    request: Request | PreparedRequest | None
+",P
+30,How does requests parse the Link header?,The method 'parse_header_links' is used to parse the Link header.,"[code src/requests/utils.py:965-999]
+def parse_header_links(value: str) -> list[dict[str, str]]:
+    """"""Return a list of parsed link headers proxies.
+
+    i.e. Link: <http:/.../front.jpeg>; rel=front; type=""image/jpeg"",<http://.../back.jpeg>; rel=back;type=""image/jpeg""
+
+    :rtype: list
+    """"""
+
+    links: list[dict[str, str]] = []
+
+    replace_chars = "" '\""""
+
+    value = value.strip(replace_chars)
+    if not value:
+        return links
+
+    for val in re.split("", *<"", value):
+        try:
+            url, params = val.split("";"", 1)
+        except ValueError:
+            url, params = val, """"
+
+        link: dict[str, str] = {""url"": url.strip(""<> '\"""")}
+
+        for param in params.split("";""):
+            try:
+                key, value = param.split(""="")
+            except ValueError:
+                break
+
+            link[key.strip(replace_chars)] = value.strip(replace_chars)
+
+        links.append(link)
+
+    return links
+
+[code src/requests/models.py:1135-1135]
+            links = parse_header_links(header)",Y
+31,How does requests store and merge cookies?,Requests uses a method called merge_cookies to add cookies to a CookieJar and returns a merged CookieJar.,"[code src/requests/cookies.py:604-625]
+def merge_cookies(
+    cookiejar: CookieJar, cookies: dict[str, str] | CookieJar | None
+) -> CookieJar:
+    """"""Add cookies to cookiejar and returns a merged CookieJar.
+
+    :param cookiejar: CookieJar object to add the cookies to.
+    :param cookies: Dictionary or CookieJar object to be added.
+    :rtype: CookieJar
+    """"""
+    if not isinstance(cookiejar, cookielib.CookieJar):  # runtime guard
+        raise ValueError(""You can only merge into CookieJar"")
+
+    if isinstance(cookies, dict):
+        cookiejar = cookiejar_from_dict(cookies, cookiejar=cookiejar, overwrite=False)
+    elif isinstance(cookies, cookielib.CookieJar):
+        if update_method := getattr(cookiejar, ""update"", None):
+            update_method(cookies)
+        else:
+            for cookie_in_jar in cookies:
+                cookiejar.set_cookie(cookie_in_jar)
+
+    return cookiejar",Y
+32,How does requests store and merge cookies?,The issue concerning 'PreparedRequest.prepare_cookies' was documented due to its limitation of being callable only once.,"[issue #2532]
+(2532, '""PreparedRequest.prepare_cookies"" can only be called once (and ""succeeds"" silently if called again)', 'I\'m writing an adapter that interfaces with a CDN, and it requires that I ""sign"" my requests with a cookie, but it doesn\'t send the cookie back in `Set-Cookie`.\n\nI manage to send it on the first request, but then the site behind the CDN _does_ send a `Set-Cookie` header (this is expected), and `prepare_cookies` called by the `Session` works its magic. The problem is, due to how `cookielib` is written, if a `Cookie` header was already composed, it won\'t be re-composed: (Even if cookies have changed between calls)\n\n``` python\n# cookielib.py:CookieJar.add_cookie_header (starts at 1312)\n# ...\nattrs = self._cookie_attrs(cookies)\nif attrs:\n    if not request.has_header(""Cookie""):\n        request.add_unredirected_header(\n          ""Cookie"", ""; "".join(attrs))\n#...\n```\n\nThis causes a problem when any request past the first one on the same `Session` object renders my a",Y
+33,What is CaseInsensitiveDict used for?,"It remembers the case of the last key set, but key queries are case-insensitive.","[code src/requests/structures.py:20-48]
+class CaseInsensitiveDict(MutableMapping[str, _VT], Generic[_VT]):
+    """"""A case-insensitive ``dict``-like object.
+
+    Implements all methods and operations of
+    ``MutableMapping`` as well as dict's ``copy``. Also
+    provides ``lower_items``.
+
+    All keys are expected to be strings. The structure remembers the
+    case of the last key to be set, and ``iter(instance)``,
+    ``keys()``, ``items()``, ``iterkeys()``, and ``iteritems()``
+    will contain case-sensitive keys. However, querying and contains
+    testing is case insensitive::
+
+        cid = CaseInsensitiveDict()
+        cid['Accept'] = 'application/json'
+        cid['aCCEPT'] == 'application/json'  # True
+        list(cid) == ['Accept']  # True
+
+    For example, ``headers['content-encoding']`` will return the
+    value of a ``'Content-Encoding'`` response header, regardless
+    of how the header name was originally stored.
+
+    If the constructor, ``.update``, or equality comparison
+    operations are given keys that have equal ``.lower()``s, the
+    behavior is undefined.
+    """"""
+
+    _store: OrderedDict[str, tuple[str, _VT]]
+",Y
+34,How does requests parse the Link header?,Requests parse the Link header through the 'Response.links' property.,"[code src/requests/models.py:1126-1142]
+    @property
+    def links(self) -> dict[str, dict[str, str]]:
+        """"""Returns the parsed header links of the response, if any.""""""
+
+        header = self.headers.get(""link"")
+
+        resolved_links: dict[str, dict[str, str]] = {}
+
+        if header:
+            links = parse_header_links(header)
+
+            for link in links:
+                key = link.get(""rel"") or link.get(""url"")
+                if key is not None:
+                    resolved_links[key] = link
+
+        return resolved_links",Y
+35,Why does super_len handle partially read files?,"The function super_len handles various object types to calculate their length, including partially read files.","[code src/requests/utils.py:160-228]
+def super_len(o: Any) -> int:
+    total_length = None
+    current_position = 0
+
+    if not is_urllib3_1 and isinstance(o, str):
+        # urllib3 2.x+ treats all strings as utf-8 instead
+        # of latin-1 (iso-8859-1) like http.client.
+        o = o.encode(""utf-8"")
+
+    if hasattr(o, ""__len__""):
+        total_length = len(o)
+
+    elif hasattr(o, ""len""):
+        total_length = o.len
+
+    elif hasattr(o, ""fileno""):
+        try:
+            fileno = o.fileno()
+        except (io.UnsupportedOperation, AttributeError):
+            # AttributeError is a surprising exception, seeing as how we've just checked
+            # that `hasattr(o, 'fileno')`.  It happens for objects obtained via
+            # `Tarfile.extractfile()`, per issue 5229.
+            pass
+        else:
+            total_length = os.fstat(fileno).st_size
+
+            # Having used fstat to determine the file length, we need to
+            # confirm that this file was opened up in binary mode.
+            if ""b"" not in o.mode:
+                warnings.warn(
+                    (
+                        ""Requests has determined the content-length for this ""
+                        ""request using the binary size of the file: however, the ""
+                        ""file has been opened in text mode (i.e. without the 'b' ""
+                        ""flag in the mode). This may lead to an incorrect ""
+                        ""content-length. In Requests 3.0, support will be removed ""
+                        ""for files in",P
+36,How are response hooks dispatched?,The 'request' method in the 'Session' class accepts hooks for customization during requests.,"[code src/requests/sessions.py:557-653]
+    def request(
+        self,
+        method: str,
+        url: _t.UriType,
+        params: _t.ParamsType = None,
+        data: _t.DataType = None,
+        headers: _t.HeadersType = None,
+        cookies: RequestsCookieJar | CookieJar | dict[str, str] | None = None,
+        files: _t.FilesType = None,
+        auth: _t.AuthType = None,
+        timeout: _t.TimeoutType = None,
+        allow_redirects: bool = True,
+        proxies: dict[str, str] | None = None,
+        hooks: _t.HooksInputType | None = None,
+        stream: bool | None = None,
+        verify: _t.VerifyType | None = None,
+        cert: _t.CertType = None,
+        json: _t.JsonType = None,
+    ) -> Response:
+        """"""Constructs a :class:`Request <Request>`, prepares it and sends it.
+        Returns :class:`Response <Response>` object.
+
+        :param method: method for the new :class:`Request` object.
+        :param url: URL for the new :class:`Request` object.
+        :param params: (optional) Dictionary or bytes to be sent in the query
+            string for the :class:`Request`.
+        :param data: (optional) Dictionary, list of tuples, bytes, or file-like
+            object to send in the body of the :class:`Request`.
+        :param json: (optional) json to send in the body of the
+            :class:`Request`.
+        :param headers: (optional) Dictionary of HTTP Headers to send with the
+            :class:`Request`.
+        :param cookies: (optional) Dict or CookieJar object to send with the
+            :c",Y
+37,How does requests.get relate to requests.request?,Session.get indirectly calls requests.request to perform the actual request when using a Session.,"[code src/requests/sessions.py:655-671]
+    def get(
+        self,
+        url: _t.UriType,
+        params: _t.ParamsType = None,
+        **kwargs: Unpack[_t.GetKwargs],
+    ) -> Response:
+        r""""""Sends a GET request. Returns :class:`Response` object.
+
+        :param url: URL for the new :class:`Request` object.
+        :param params: (optional) Dictionary, list of tuples or bytes to send
+            in the query string for the :class:`Request`.
+        :param \*\*kwargs: Optional arguments that ``request`` takes.
+        :rtype: requests.Response
+        """"""
+
+        kwargs.setdefault(""allow_redirects"", True)
+        return self.request(""GET"", url, params=params, **kwargs)",N
+38,Why does requests respect no_proxy?,Changes made in commit 8da100f focused on ensuring that Requests respects the 'no_proxy' environment variable.,"[commit 8da100f]
+8da100f6 Respect the no_proxy environment variable.
+This change is in response to issue #879.",Y
+39,How are response hooks dispatched?,Hooks can be merged from both session and request contexts through 'merge_hooks'.,"[code src/requests/sessions.py:108-124]
+def merge_hooks(
+    request_hooks: _t.HooksType,
+    session_hooks: _t.HooksType,
+    dict_class: type = OrderedDict,
+) -> _t.HooksType:
+    """"""Properly merges both requests and session hooks.
+
+    This is necessary because when request_hooks == {'response': []}, the
+    merge breaks Session hooks entirely.
+    """"""
+    if session_hooks is None or session_hooks.get(""response"") == []:
+        return request_hooks
+
+    if request_hooks is None or request_hooks.get(""response"") == []:
+        return session_hooks
+
+    return merge_setting(request_hooks, session_hooks, dict_class)",Y
+40,What does HTTPAdapter do when a request is sent?,HTTPAdapter is the built-in adapter for handling HTTP requests.,"[code src/requests/adapters.py:158-200]
+class HTTPAdapter(BaseAdapter):
+    """"""The built-in HTTP Adapter for urllib3.
+
+    Provides a general-case interface for Requests sessions to contact HTTP and
+    HTTPS urls by implementing the Transport Adapter interface. This class will
+    usually be created by the :class:`Session <Session>` class under the
+    covers.
+
+    :param pool_connections: The number of urllib3 connection pools to cache.
+    :param pool_maxsize: The maximum number of connections to save in the pool.
+    :param max_retries: The maximum number of retries each connection
+        should attempt. Note, this applies only to failed DNS lookups, socket
+        connections and connection timeouts, never to requests where data has
+        made it to the server. By default, Requests does not retry failed
+        connections. If you need granular control over the conditions under
+        which we retry a request, import urllib3's ``Retry`` class and pass
+        that instead.
+    :param pool_block: Whether the connection pool should block for connections.
+
+    Usage::
+
+      >>> import requests
+      >>> s = requests.Session()
+      >>> a = requests.adapters.HTTPAdapter(max_retries=3)
+      >>> s.mount('http://', a)
+    """"""
+
+    __attrs__: list[str] = [
+        ""max_retries"",
+        ""config"",
+        ""_pool_connections"",
+        ""_pool_maxsize"",
+        ""_pool_block"",
+    ]
+
+    max_retries: Retry
+    config: dict[str, Any]
+    proxy_manager: dict[str, Any]
+    _pool_connections: int
+    _pool_maxsize: int
+ ",Y
