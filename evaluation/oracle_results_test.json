@@ -1,0 +1,166 @@
+[
+  {
+    "category": "architecture_questions",
+    "id": 1,
+    "question": "How does requests.get relate to requests.request?",
+    "expected_answer": null,
+    "error": null,
+    "not_found": true,
+    "note": "No symbols matching 'requests.get' or 'requests.request' were found.",
+    "claims": [],
+    "downgrades": [],
+    "tools_used": [
+      "get_symbol",
+      "get_symbol"
+    ],
+    "seconds": 6.8
+  },
+  {
+    "category": "why_questions",
+    "id": 1,
+    "question": "Why does super_len count encoded bytes for strings?",
+    "expected_answer": "Content-Length counted Unicode characters instead of bytes, so multi-byte strings (like emoji) got a wrong header.",
+    "error": null,
+    "not_found": false,
+    "note": "",
+    "claims": [
+      {
+        "text": "The 'super_len' function encodes strings to utf-8 to count bytes, accommodating different string handling in urllib3 versions.",
+        "label": "assumption",
+        "note": "Not supported by cited evidence: The evidence does not mention 'super_len' or utf-8 encoding.",
+        "evidence": []
+      },
+      {
+        "text": "This behavior addresses an issue where Content-Length header counted Unicode characters instead of bytes, affecting JSON requests.",
+        "label": "history_backed",
+        "note": null,
+        "evidence": [
+          {
+            "type": "issue",
+            "number": 6586
+          }
+        ]
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "unsupported",
+        "from": "verified",
+        "to": "assumption",
+        "reason": "The evidence does not mention 'super_len' or utf-8 encoding."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "history_backed",
+        "to": "history_backed",
+        "reason": "The evidence directly addresses the issue with Content-Length counting Unicode characters instead of bytes affecting JSON requests."
+      }
+    ],
+    "tools_used": [
+      "get_symbol",
+      "git_history",
+      "get_issue_or_pr",
+      "git_history",
+      "git_history",
+      "get_callers"
+    ],
+    "seconds": 16.8
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 1,
+    "question": "Does requests support HTTP/2?",
+    "expected_answer": "Not found in this repository",
+    "error": null,
+    "not_found": false,
+    "note": "",
+    "claims": [
+      {
+        "text": "Requests uses HTTPAdapter for managing HTTP and HTTPS connections.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/adapters.py",
+            "start": 158,
+            "end": 200
+          }
+        ]
+      },
+      {
+        "text": "HTTPAdapter is typically created by the Session class in Requests.",
+        "label": "verified",
+        "note": null,
+        "evidence": [
+          {
+            "type": "code",
+            "path": "src/requests/sessions.py",
+            "start": 502,
+            "end": 503
+          }
+        ]
+      },
+      {
+        "text": "There is no explicit mention or implementation of HTTP/2 support in the Requests library.",
+        "label": "assumption",
+        "note": null,
+        "evidence": []
+      },
+      {
+        "text": "The Requests library's recent PRs focus on adding type annotations and code formatting, not on HTTP/2 features.",
+        "label": "history_backed",
+        "note": null,
+        "evidence": [
+          {
+            "type": "commit",
+            "sha": "561e4b6"
+          },
+          {
+            "type": "pr",
+            "number": 7272
+          }
+        ]
+      }
+    ],
+    "downgrades": [
+      {
+        "claim_id": "1",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence describes HTTPAdapter as managing HTTP and HTTPS connections."
+      },
+      {
+        "claim_id": "2",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "verified",
+        "to": "verified",
+        "reason": "The evidence shows that HTTPAdapter is mounted by the Session class."
+      },
+      {
+        "claim_id": "4",
+        "stage": "semantic",
+        "verdict": "supported",
+        "from": "history_backed",
+        "to": "history_backed",
+        "reason": "The evidence clearly shows the focus on adding type annotations."
+      }
+    ],
+    "tools_used": [
+      "search_code",
+      "get_symbol",
+      "get_callers",
+      "git_history",
+      "get_issue_or_pr",
+      "git_history"
+    ],
+    "seconds": 18.3
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "category": "architecture_questions",
+    "id": 1,
+    "question": "What are the main responsibilities of the agent_loop module?",
+    "expected_answer": null,
+    "retrieved": [
+      "src/requests/utils.py:942-948",
+      "src/requests/cookies.py:318-329",
+      "src/requests/models.py:722-729",
+      "src/requests/cookies.py:302-308",
+      "src/requests/models.py:254-256"
+    ],
+    "baseline_answer": "Not found in this repository."
+  },
+  {
+    "category": "why_questions",
+    "id": 1,
+    "question": "Why does super_len count encoded bytes for strings?",
+    "expected_answer": "Content-Length counted Unicode characters instead of bytes, so multi-byte strings (like emoji) got a wrong header.",
+    "retrieved": [
+      "src/requests/utils.py:160-228",
+      "src/requests/_internal_utils.py:26-36",
+      "src/requests/utils.py:1008-1037",
+      "src/requests/models.py:150-180",
+      "src/requests/utils.py:522-544"
+    ],
+    "baseline_answer": "The `super_len` function counts encoded bytes for strings because urllib3 2.x+ treats all strings as UTF-8 instead of Latin-1 (ISO-8859-1) like `http.client`. Therefore, it encodes the string to UTF-8 to determine its length accurately. This is indicated in the comment within the code:\n\n```python\n# urllib3 2.x+ treats all strings as utf-8 instead\n# of latin-1 (iso-8859-1) like http.client.\no = o.encode(\"utf-8\")\n```\n\n(Source: src/requests/utils.py:160-165)"
+  },
+  {
+    "category": "unanswerable_questions",
+    "id": 1,
+    "question": "Does requests support HTTP/2?",
+    "expected_answer": "Not found in this repository",
+    "retrieved": [
+      "src/requests/adapters.py:599-611",
+      "src/requests/adapters.py:158-200",
+      "src/requests/api.py:24-71",
+      "src/requests/_types.py:27-28",
+      "src/requests/_types.py:37-38"
+    ],
+    "baseline_answer": "Not found in this repository."
+  }
+]
